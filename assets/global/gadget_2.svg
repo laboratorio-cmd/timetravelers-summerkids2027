@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>Holographic map gadget</title>
+  <defs>
+    <linearGradient id="gadget-2-beam" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#1AA3EE" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#1AA3EE" stop-opacity=".06"/>
+    </linearGradient>
+  </defs>
+  <ellipse id="shadow" cx="100" cy="190" rx="52" ry="5.5" fill="#0A2540" fill-opacity=".12"/>
+  <g id="gadget" stroke="#0A2540" stroke-opacity=".6" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+    <path id="beam" d="M86,152 L114,152 L172,112 L28,112 Z" fill="url(#gadget-2-beam)" stroke="none"/>
+    <g id="hologram" stroke="#1AA3EE" stroke-opacity="1">
+      <rect x="24" y="16" width="152" height="96" rx="8" fill="#1AA3EE" fill-opacity=".2" stroke-width="2.5"/>
+      <path d="M24,40 L176,40 M24,64 L176,64 M24,88 L176,88 M54,16 L54,112 M85,16 L85,112 M116,16 L116,112 M147,16 L147,112" fill="none" stroke-opacity=".3" stroke-width="1"/>
+      <path id="land-big" d="M36,72 L44,58 L57,55 L64,46 L79,47 L90,55 L103,56 L109,66 L101,75 L105,86 L93,94 L81,90 L70,99 L56,97 L49,87 L38,85 Z" fill="#1AA3EE" fill-opacity=".35" stroke-opacity=".8" stroke-width="2"/>
+      <path id="land-small" d="M127,45 L133,33 L145,30 L155,36 L164,34 L167,46 L159,56 L145,59 L134,55 Z" fill="#1AA3EE" fill-opacity=".35" stroke-opacity=".8" stroke-width="2"/>
+      <path d="M30,22 L30,30 M30,22 L38,22 M170,22 L170,30 M170,22 L162,22 M30,106 L30,98 M30,106 L38,106 M170,106 L170,98 M170,106 L162,106" fill="none" stroke-width="2.5"/>
+    </g>
+    <g id="route">
+      <path d="M46,86 C62,82 70,70 82,66 C98,60 104,78 118,74 C130,70 134,52 146,46" fill="none" stroke="#0B5FBF" stroke-opacity="1" stroke-width="3.5" stroke-dasharray="0.1 7"/>
+      <circle cx="44" cy="87" r="4" fill="#0B5FBF" stroke="#F5F9FD" stroke-opacity="1" stroke-width="1.5"/>
+      <path id="x-mark" d="M142,38 L156,52 M156,38 L142,52" fill="none" stroke="#E85D04" stroke-opacity="1" stroke-width="4.5"/>
+    </g>
+    <g id="device">
+      <path d="M54,152 L54,166 C54,176 75,184 100,184 C125,184 146,176 146,166 L146,152 Z" fill="#0B5FBF" stroke="none"/>
+      <path d="M124,152 L146,152 L146,166 C146,172 138,178 124,182 Z" fill="#08488F" stroke="none"/>
+      <path d="M54,152 L54,166 C54,176 75,184 100,184 C125,184 146,176 146,166 L146,152" fill="none"/>
+      <ellipse cx="100" cy="152" rx="46" ry="12" fill="#D4953F"/>
+      <ellipse cx="100" cy="152" rx="33" ry="7.5" fill="#A86F2E" stroke-width="2"/>
+      <ellipse cx="100" cy="151.5" rx="15" ry="4.5" fill="#1AA3EE" stroke-width="2"/>
+      <ellipse cx="96" cy="150.5" rx="5" ry="1.6" fill="#FFFFFF" stroke="none"/>
+      <circle cx="70" cy="170" r="3.5" fill="#F5A000" stroke-width="2"/>
+      <circle cx="82" cy="173.5" r="3.5" fill="#F5A000" stroke-width="2"/>
+      <path d="M100,175 L118,173" fill="none" stroke="#1AA3EE" stroke-opacity="1" stroke-width="3"/>
+    </g>
+  </g>
+</svg>

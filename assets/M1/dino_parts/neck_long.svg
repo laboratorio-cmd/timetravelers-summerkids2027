@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400">
+<title>Build-a-Dino: long neck</title>
+<g id="part">
+<path d="M324.5 157.7C330 110 352 48 400 26C432 12 470 30 488.6 69.9L494 82L462 114L458.6 102.6C455 72 440 52 418 64C384 84 378 140 393 185.2L388.3 188.9A112 70 0 0 0 323.3 163.5Z" fill="#52B788"/>
+<path d="M389.1 171.4C380 131.5 386.6 87.2 413.1 67.3C409.3 68.7 396.5 71.1 390.4 75.9C384.4 80.8 379.9 89 376.7 96.6C373.6 104.2 371.9 113.2 371.5 121.7C371.2 130.3 371.8 139.6 374.7 147.9C377.6 156.1 386.7 167.4 389.1 171.4Z" fill="#FFFFFF" opacity=".3"/>
+<ellipse cx="350" cy="96" rx="7" ry="4.5" transform="rotate(-62 350 96)" fill="#2D6A4F"/>
+<ellipse cx="376" cy="50" rx="6.5" ry="4.2" transform="rotate(-38 376 50)" fill="#2D6A4F"/>
+<ellipse cx="413" cy="33" rx="5.5" ry="3.6" transform="rotate(-8 413 33)" fill="#2D6A4F"/>
+<ellipse cx="344" cy="138" rx="5.5" ry="3.6" transform="rotate(-78 344 138)" fill="#2D6A4F"/>
+<path d="M324.5 157.7C330 110 352 48 400 26C432 12 470 30 488.6 69.9M393 185.2C378 140 384 84 418 64C440 52 455 72 458.6 102.6" fill="none" stroke="#0A2540" stroke-opacity=".6" stroke-width="3" stroke-linejoin="round"/>
+</g>
+</svg>

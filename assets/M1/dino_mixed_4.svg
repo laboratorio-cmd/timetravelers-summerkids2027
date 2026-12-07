@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 400">
+<title>Blue dinosaur with three horns and a frill</title>
+<g id="shadow">
+<ellipse cx="236" cy="361" rx="190" ry="10" fill="#0A2540" opacity=".12"/>
+</g>
+<g id="legs" stroke="#0A2540" stroke-opacity=".6" stroke-width="3" stroke-linejoin="round">
+<path d="M171 268L170 340Q170 353 183 353L195 353Q208 353 208 340L207 268Z" fill="#0F4FA8"/>
+<path d="M290 268L289 340Q289 353 302 353L308 353Q321 353 321 340L319 268Z" fill="#0F4FA8"/>
+<path d="M124 268L123 346Q123 360 137 360L155 360Q169 360 169 346L167 268Z" fill="#1A73E8"/>
+<path d="M254 268L253 346Q253 360 267 360L285 360Q299 360 299 346L297 268Z" fill="#1A73E8"/>
+<path d="M125.5 268L124.5 346Q124.5 358.5 137 358.5L140 358.5Q136 352 136 342L137 268ZM255.5 268L254.5 346Q254.5 358.5 267 358.5L270 358.5Q266 352 266 342L267 268Z" fill="#0F4FA8" stroke="none"/>
+<path d="M146 358.5a5 5 0 0 1 10 0ZM158 358.5a4.5 4.5 0 0 1 9 0ZM276 358.5a5 5 0 0 1 10 0ZM288 358.5a4.5 4.5 0 0 1 9 0Z" fill="#FFFFFF" opacity=".75" stroke="none"/>
+</g>
+<g id="body">
+<ellipse cx="210" cy="250" rx="118" ry="72" fill="#1A73E8"/>
+<ellipse cx="222" cy="290" rx="82" ry="22" fill="#FFFFFF" opacity=".2"/>
+<ellipse cx="172" cy="200" rx="13" ry="7.5" transform="rotate(-10 172 200)" fill="#0F4FA8"/>
+<ellipse cx="212" cy="192" rx="9" ry="6" fill="#0F4FA8"/>
+<ellipse cx="140" cy="216" rx="8" ry="5" transform="rotate(-30 140 216)" fill="#0F4FA8"/>
+<path d="M99.1 225.4A118 72 0 1 1 99.1 274.6" fill="none" stroke="#0A2540" stroke-opacity=".6" stroke-width="3"/>
+</g>
+<g id="tail">
+<path d="M99.1 225.4C80 236 60 255 40 270C30 278 32 290 44 290C64 290 84 284 99.1 274.6L104.8 272.6A112 66 0 0 1 104.8 227.4Z" fill="#1A73E8"/>
+<path d="M44 290C64 290 84 284 99.1 274.6C80 278 60 280 40 280C34 282 36 289 44 290Z" fill="#0F4FA8"/>
+<path d="M99.1 225.4C80 236 60 255 40 270C30 278 32 290 44 290C64 290 84 284 99.1 274.6" fill="none" stroke="#0A2540" stroke-opacity=".6" stroke-width="3" stroke-linejoin="round"/>
+</g>
+<g id="frill" stroke="#0A2540" stroke-opacity=".6" stroke-width="3" stroke-linejoin="round">
+<path d="M318 192L381.4 162.4Q388.1 138.8 363.5 138.8Q359.8 114.5 337.4 124.7Q324 104.2 307.9 122.7Q287.1 109.6 280.1 133.1Q255.8 129.8 259.1 154.1Q235.6 161.1 248.7 181.9Q230.2 198 250.7 211.4Q240.5 233.8 264.8 237.5Q264.8 262.1 288.4 255.4Z" fill="#0F4FA8"/>
+<circle cx="318" cy="192" r="52" fill="#1A73E8" stroke="none"/>
+<circle cx="318" cy="192" r="34" fill="#FFFFFF" opacity=".2" stroke="none"/>
+</g>
+<g id="horns" stroke="#0A2540" stroke-opacity=".6" stroke-width="3" stroke-linejoin="round">
+<path d="M334 184C350 158 374 138 404 124C392 144 374 162 358 178Z" fill="#EBDDB8"/>
+</g>
+<g id="head" stroke="#0A2540" stroke-opacity=".6" stroke-width="3" stroke-linejoin="round">
+<path d="M300 214C300 186 326 172 356 172C384 172 404 182 418 198C432 212 446 226 446 240C446 256 430 264 410 264C380 264 346 262 326 254C308 246 300 232 300 214Z" fill="#1A73E8"/>
+<path d="M318 246C340 256 372 258 404 258C424 258 440 252 445 242C445 256 430 264 410 264C380 264 346 262 326 254Z" fill="#FFFFFF" opacity=".2" stroke="none"/>
+<ellipse cx="436" cy="222" rx="2.4" ry="2" fill="#0A2540" opacity=".55" stroke="none"/>
+<path d="M404 247Q420 256 436 245" fill="none" stroke-opacity=".8" stroke-linecap="round"/>
+<path d="M354 186C372 160 398 142 432 132C418 150 398 168 380 182Z" fill="#FFF3D6"/>
+<path d="M410 197C412 185 418 175 426 167C429 179 430 190 428 203Z" fill="#FFF3D6"/>
+</g>
+<g id="eyes">
+<ellipse cx="368" cy="208" rx="11" ry="12" fill="#FFFFFF" stroke="#0A2540" stroke-opacity=".6" stroke-width="2"/>
+<ellipse cx="371.5" cy="210" rx="6" ry="7.5" fill="#0A2540"/>
+<circle cx="373.5" cy="206.5" r="2.2" fill="#FFFFFF"/>
+</g>
+</svg>

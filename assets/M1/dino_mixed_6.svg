@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 400">
+<title>Purple dinosaur with sharp claws</title>
+<g id="shadow">
+<ellipse cx="200" cy="361" rx="160" ry="10" fill="#0A2540" opacity=".12"/>
+</g>
+<g id="tail" stroke="#0A2540" stroke-opacity=".6" stroke-width="3" stroke-linejoin="round">
+<path d="M178 204C140 208 100 222 64 240C44 250 26 254 14 250C10 258 18 268 32 270C80 280 130 274 184 264Z" fill="#8E44C9"/>
+<path d="M14 250C10 258 18 268 32 270C80 280 130 274 184 264L182 252C130 262 80 266 40 262C28 260 20 256 14 250Z" fill="#66299A" stroke="none"/>
+<ellipse cx="88" cy="248" rx="8" ry="5" transform="rotate(-18 88 248)" fill="#66299A" stroke="none"/>
+<ellipse cx="126" cy="234" rx="7" ry="4.5" transform="rotate(-16 126 234)" fill="#66299A" stroke="none"/>
+</g>
+<g id="arm-back" stroke="#0A2540" stroke-opacity=".6" stroke-width="3" stroke-linejoin="round">
+<path d="M356 236.9Q377.8 227 390 240.9Q372.3 241.2 360.8 248.9ZM361.9 243.6Q385.8 245.9 389.3 264.1Q373.9 255.4 360.1 256.4ZM362.4 252Q380.7 265 374.3 282.2Q366.1 267.7 354.4 262.2Z" fill="#FFF3D6" stroke-opacity=".85"/>
+<path d="M292 204C300 228 316 246 336 250L344 246L340 232C326 232 314 222 308 200Z" fill="#66299A"/>
+<circle cx="350" cy="250" r="11" fill="#66299A"/>
+</g>
+<g id="leg-back" stroke="#0A2540" stroke-opacity=".6" stroke-width="3" stroke-linejoin="round">
+<path d="M234.1 334.8Q250.3 327.9 259.1 339.1Q246.3 339.3 237.9 345.2ZM239.4 340.5Q256.8 337.7 262.6 350.7Q250.1 347.8 240.6 351.5ZM238 346Q252.4 345 256 356Q246.1 353.5 238 356Z" fill="#FFF3D6" stroke-opacity=".85"/>
+<path d="M186 270L214 276L212 336C224 336 236 338 240 344C244 352 238 356 230 356L190 356C182 356 180 350 182 344Z" fill="#66299A"/>
+</g>
+<g id="body">
+<path d="M170 215C195 190 235 172 268 165C286 160 300 146 312 130L330 112L350 140C340 160 332 178 326 196C318 228 300 262 266 278C236 290 196 284 176 268C160 256 158 232 170 215Z" fill="#8E44C9"/>
+<path d="M350 140C340 160 332 178 326 196C318 228 300 262 266 278C250 285 232 288 216 286C246 274 278 250 296 214C306 192 316 168 330 140Z" fill="#FFFFFF" opacity=".25"/>
+<ellipse cx="222" cy="189" rx="12" ry="7" transform="rotate(-18 222 189)" fill="#66299A"/>
+<ellipse cx="254" cy="177" rx="8" ry="5.5" transform="rotate(-18 254 177)" fill="#66299A"/>
+<ellipse cx="196" cy="208" rx="7" ry="5" transform="rotate(-35 196 208)" fill="#66299A"/>
+<path d="M170 215C195 190 235 172 268 165C286 160 300 146 312 130L330 112L350 140C340 160 332 178 326 196C318 228 300 262 266 278C236 290 196 284 176 268C160 256 158 232 170 215Z" fill="none" stroke="#0A2540" stroke-opacity=".6" stroke-width="3" stroke-linejoin="round"/>
+</g>
+<g id="legs" stroke="#0A2540" stroke-opacity=".6" stroke-width="3" stroke-linejoin="round">
+<path d="M299.9 333.4Q319.2 325.3 329.2 337.6Q314.1 338 304.1 344.6ZM307.4 340Q328 336.9 334.7 351.2Q320 348 308.6 352ZM306 347.5Q323.6 346.5 328 359Q315.9 355.8 306 358.5Z" fill="#FFF3D6" stroke-opacity=".85"/>
+<path d="M206 236C230 226 268 236 276 262C282 282 272 296 266 306L264 336C280 336 296 336 304 340C312 344 314 356 306 360L248 360C238 360 236 352 238 344L240 312C222 306 204 290 200 268C198 254 200 244 206 236Z" fill="#8E44C9"/>
+<path d="M241.5 314L239.5 344C238 352 240 358.5 248 358.5L252 358.5C250 352 250 346 251 340L253 316Z" fill="#66299A" stroke="none"/>
+</g>
+<g id="arms" stroke="#0A2540" stroke-opacity=".6" stroke-width="3" stroke-linejoin="round">
+<path d="M346 192.8Q334.3 166.5 350.6 152.1Q350.8 173.4 360 187.2ZM355.7 185.4Q361 155.5 382.6 152.3Q370.7 171.1 370.3 188.6ZM367 186.4Q387.7 166.4 406.8 176.8Q386.8 184.3 377 197.6Z" fill="#FFF3D6" stroke-opacity=".85"/>
+<path d="M292 214C298 236 310 252 326 254C340 256 352 240 362 206L348 200C342 222 336 236 328 238C320 238 314 226 310 210C306 200 292 202 292 214Z" fill="#8E44C9"/>
+<circle cx="362" cy="200" r="13" fill="#8E44C9"/>
+</g>
+<g id="head" stroke="#0A2540" stroke-opacity=".6" stroke-width="3" stroke-linejoin="round">
+<path d="M300 112C298 86 322 70 350 72C372 74 386 84 394 94C410 98 428 106 428 122C428 138 410 144 390 144C368 146 345 150 326 146C310 142 300 128 300 112Z" fill="#8E44C9"/>
+<path d="M318 140C340 144 368 140 390 139C408 139 422 134 427 126C426 138 410 144 390 144C368 146 345 150 326 146Z" fill="#FFFFFF" opacity=".25" stroke="none"/>
+<ellipse cx="419" cy="107" rx="2.4" ry="1.9" fill="#0A2540" opacity=".55" stroke="none"/>
+<path d="M398 131Q411 138 423 129" fill="none" stroke-opacity=".8" stroke-linecap="round"/>
+</g>
+<g id="eyes">
+<ellipse cx="354" cy="100" rx="11" ry="12" fill="#FFFFFF" stroke="#0A2540" stroke-opacity=".6" stroke-width="2"/>
+<ellipse cx="357.5" cy="102" rx="6" ry="7.5" fill="#0A2540"/>
+<circle cx="359.5" cy="98.5" r="2.2" fill="#FFFFFF"/>
+</g>
+</svg>

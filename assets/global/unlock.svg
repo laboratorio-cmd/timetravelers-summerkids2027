@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+<title>Unlocked padlock</title>
+<g id="lock">
+<g id="shackle" fill="none" stroke-linecap="round">
+<path d="M78 60V30A18 18 0 0 0 42 30V40" stroke="#0A2540" stroke-opacity=".6" stroke-width="15"/>
+<path d="M78 60V30A18 18 0 0 0 42 30V40" stroke="#B5C0CC" stroke-width="9"/>
+<path d="M78 32V60" stroke="#8E9CAC" stroke-width="9"/>
+</g>
+<g id="body">
+<rect x="26" y="56" width="68" height="54" rx="14" fill="#E9C46A"/>
+<path d="M26 92H94V96A14 14 0 0 1 80 110H40A14 14 0 0 1 26 96Z" fill="#D4A94A"/>
+<path d="M36 66H48" stroke="#fff" stroke-opacity=".7" stroke-width="4" stroke-linecap="round"/>
+<rect x="26" y="56" width="68" height="54" rx="14" fill="none" stroke="#0A2540" stroke-opacity=".6" stroke-width="3"/>
+</g>
+<g id="keyhole" fill="#0A2540" fill-opacity=".85">
+<circle cx="60" cy="78" r="7"/>
+<path d="M56.5 80H63.5L65.5 92.5A2 2 0 0 1 63.5 95H56.5A2 2 0 0 1 54.5 92.5Z"/>
+</g>
+</g>
+</svg>

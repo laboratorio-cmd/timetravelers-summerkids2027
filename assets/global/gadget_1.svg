@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>Pocket watch gadget</title>
+  <ellipse id="shadow" cx="108" cy="184" rx="54" ry="6" fill="#0A2540" fill-opacity=".12"/>
+  <g id="gadget" stroke="#0A2540" stroke-opacity=".6" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+    <g id="chain" stroke="#7E5220" stroke-opacity="1" stroke-width="2">
+      <g fill="none" stroke-width="3">
+        <ellipse cx="94" cy="36" rx="5" ry="3.2" transform="rotate(-170 94 36)"/>
+        <ellipse cx="78.1" cy="36.5" rx="5" ry="3.2" transform="rotate(165.9 78.1 36.5)"/>
+        <ellipse cx="65.1" cy="42.4" rx="5" ry="3.2" transform="rotate(146.3 65.1 42.4)"/>
+        <ellipse cx="54.7" cy="51.6" rx="5" ry="3.2" transform="rotate(131.2 54.7 51.6)"/>
+        <ellipse cx="46.6" cy="63.2" rx="5" ry="3.2" transform="rotate(119.5 46.6 63.2)"/>
+        <ellipse cx="40.6" cy="76.3" rx="5" ry="3.2" transform="rotate(110.1 40.6 76.3)"/>
+        <ellipse cx="36.3" cy="91.2" rx="5" ry="3.2" transform="rotate(102.1 36.3 91.2)"/>
+        <ellipse cx="33.9" cy="107.1" rx="5" ry="3.2" transform="rotate(95.3 33.9 107.1)"/>
+        <ellipse cx="33.3" cy="123.9" rx="5" ry="3.2" transform="rotate(89.3 33.3 123.9)"/>
+      </g>
+      <g fill="#E3A33A">
+        <rect x="81.5" y="33.9" width="9" height="3" rx="1.5" transform="rotate(178.1 86 35.4)"/>
+        <rect x="66.8" y="37.4" width="9" height="3" rx="1.5" transform="rotate(155.6 71.3 38.9)"/>
+        <rect x="55.2" y="45.1" width="9" height="3" rx="1.5" transform="rotate(138.4 59.7 46.6)"/>
+        <rect x="46" y="55.6" width="9" height="3" rx="1.5" transform="rotate(125.1 50.5 57.1)"/>
+        <rect x="38.9" y="67.9" width="9" height="3" rx="1.5" transform="rotate(114.7 43.4 69.4)"/>
+        <rect x="33.7" y="82.2" width="9" height="3" rx="1.5" transform="rotate(105.9 38.2 83.7)"/>
+        <rect x="30.4" y="97.5" width="9" height="3" rx="1.5" transform="rotate(98.6 34.9 99)"/>
+        <rect x="28.9" y="113.9" width="9" height="3" rx="1.5" transform="rotate(92.2 33.4 115.4)"/>
+        <rect x="29.1" y="130.8" width="9" height="3" rx="1.5" transform="rotate(86.7 33.6 132.3)"/>
+      </g>
+      <circle cx="33.8" cy="139.5" r="4" fill="none" stroke-width="3"/>
+      <rect x="20" y="143" width="28" height="7" rx="3.5" fill="#D4953F" stroke="#0A2540" stroke-opacity=".6" stroke-width="2.5"/>
+    </g>
+    <g id="watch" transform="rotate(-8 116 118)">
+      <path id="bow" d="M105,32 A11,11 0 1 0 127,32 A11,11 0 1 0 105,32 Z M109.5,32 A6.5,6.5 0 1 1 122.5,32 A6.5,6.5 0 1 1 109.5,32 Z" fill="#D4953F" fill-rule="evenodd" stroke-width="2.5"/>
+      <rect x="108" y="54" width="16" height="15" rx="3" fill="#A86F2E" stroke-width="2.5"/>
+      <rect x="103" y="41" width="26" height="15" rx="6" fill="#D4953F" stroke-width="2.5"/>
+      <path d="M110,44 L110,53 M116,44 L116,53 M122,44 L122,53" fill="none" stroke="#A86F2E" stroke-opacity="1" stroke-width="2"/>
+      <circle id="case" cx="116" cy="118" r="52" fill="#A86F2E"/>
+      <circle cx="113.5" cy="115.5" r="47.5" fill="#D4953F" stroke="none"/>
+      <path d="M73,100 A46,46 0 0 1 98,72" fill="none" stroke="#FFF3D6" stroke-opacity=".9" stroke-width="4"/>
+      <circle cx="116" cy="118" r="41" fill="#F2C47A" stroke-width="2"/>
+      <circle id="dial" cx="116" cy="118" r="36" fill="#F5F9FD" stroke-width="2"/>
+      <g id="ticks" fill="none" stroke-width="1.8">
+        <path d="M131.5,91.2 L133.5,87.7 M142.8,102.5 L146.3,100.5 M142.8,133.5 L146.3,135.5 M131.5,144.8 L133.5,148.3 M100.5,144.8 L98.5,148.3 M89.2,133.5 L85.7,135.5 M89.2,102.5 L85.7,100.5 M100.5,91.2 L98.5,87.7"/>
+        <path d="M116,89 L116,84 M145,118 L150,118 M116,147 L116,152 M87,118 L82,118" stroke-width="3"/>
+      </g>
+      <g id="hands" fill="none" stroke="#0A2540" stroke-opacity="1">
+        <path d="M116,118 L100.4,109" stroke-width="5"/>
+        <path d="M116,118 L139.4,104.5" stroke-width="3.5"/>
+        <path d="M116,118 L111,127" stroke="#E85D04" stroke-width="2"/>
+      </g>
+      <circle cx="116" cy="118" r="4.5" fill="#F5A000" stroke-width="2"/>
+      <path id="glare" d="M88,112 A29,29 0 0 1 108,90" fill="none" stroke="#1AA3EE" stroke-opacity=".35" stroke-width="5"/>
+      <path d="M137,140 A29,29 0 0 1 127,146" fill="none" stroke="#1AA3EE" stroke-opacity=".25" stroke-width="3"/>
+    </g>
+  </g>
+</svg>

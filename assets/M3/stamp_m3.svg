@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+<title>Medieval Castle stamp</title>
+<defs>
+<mask id="stamp_m3-ink" maskUnits="userSpaceOnUse" x="0" y="0" width="240" height="240">
+<rect width="240" height="240" fill="#fff"/>
+<g fill="#000"><path d="M95 118V110A5 5 0 0 1 105 110V118Z"/><path d="M92 176V162A8 8 0 0 1 108 162V176Z"/></g>
+<g fill="#000" opacity=".1"><ellipse cx="100.3" cy="73.1" rx="35.4" ry="19.7" transform="rotate(-30 100.3 73.1)"/><ellipse cx="153.4" cy="99.2" rx="41.7" ry="15.6" transform="rotate(26 153.4 99.2)"/></g>
+<g fill="none" stroke="#000" stroke-linecap="round"><path d="M133.4 105.1l19.3 -2" stroke-width="2.4"/><path d="M118.3 90.7l6.6 -3.9" stroke-width="2.2"/><path d="M127.4 156.7l14.7 -7.4" stroke-width="2.8"/><path d="M157.2 54.8l8.7 -4.9" stroke-width="2.1"/><path d="M68.3 152.6l15.8 -6.5" stroke-width="1.8"/><path d="M66.2 157.7l8 -3.4" stroke-width="2.7"/><path d="M144.9 198.9l15.6 -3.4" stroke-width="1.7"/><path d="M92.1 138.3l19.1 -5.1" stroke-width="2.1"/><path d="M99.9 146.1l16.1 -2.5" stroke-width="1.5"/><path d="M62.7 180.6l13.8 -8.7" stroke-width="1.6"/><path d="M96.2 72.5l14.9 -8.5" stroke-width="1.8"/><path d="M154.8 120.2l8.6 -2.4" stroke-width="1.7"/><path d="M88.5 64.9l7.3 -1.4" stroke-width="2.1"/><path d="M146.1 82.8l9.2 -6" stroke-width="2.4"/><path d="M135.7 186.6l9.4 -1.8" stroke-width="2.2"/><path d="M135 86.2l15.6 -8.9" stroke-width="2.1"/></g>
+<g fill="#000"><circle cx="73" cy="64.2" r="1.5"/><circle cx="160.5" cy="160.5" r="1.2"/><circle cx="138.3" cy="91.3" r="2"/><circle cx="52.3" cy="49.5" r="1.2"/><circle cx="228.6" cy="113.9" r="1.8"/><circle cx="120.8" cy="160.1" r="1"/><circle cx="47.3" cy="197.8" r="1.9"/><circle cx="91.1" cy="90.5" r="1.5"/><circle cx="165.8" cy="184.1" r="1.6"/><circle cx="125" cy="88.1" r="1.3"/></g>
+</mask>
+</defs>
+<g id="stamp" transform="rotate(-3 120 120)">
+<g id="stamp-ink" mask="url(#stamp_m3-ink)">
+<path id="stamp-edge" fill="#5A189A" fill-rule="evenodd" d="M120 14A10 10 0 0 1 138.4 15.6A10 10 0 0 1 156.3 20.4A10 10 0 0 1 173 28.2A10 10 0 0 1 188.1 38.8A10 10 0 0 1 201.2 51.9A10 10 0 0 1 211.8 67A10 10 0 0 1 219.6 83.7A10 10 0 0 1 224.4 101.6A10 10 0 0 1 226 120A10 10 0 0 1 224.4 138.4A10 10 0 0 1 219.6 156.3A10 10 0 0 1 211.8 173A10 10 0 0 1 201.2 188.1A10 10 0 0 1 188.1 201.2A10 10 0 0 1 173 211.8A10 10 0 0 1 156.3 219.6A10 10 0 0 1 138.4 224.4A10 10 0 0 1 120 226A10 10 0 0 1 101.6 224.4A10 10 0 0 1 83.7 219.6A10 10 0 0 1 67 211.8A10 10 0 0 1 51.9 201.2A10 10 0 0 1 38.8 188.1A10 10 0 0 1 28.2 173A10 10 0 0 1 20.4 156.3A10 10 0 0 1 15.6 138.4A10 10 0 0 1 14 120A10 10 0 0 1 15.6 101.6A10 10 0 0 1 20.4 83.7A10 10 0 0 1 28.2 67A10 10 0 0 1 38.8 51.9A10 10 0 0 1 51.9 38.8A10 10 0 0 1 67 28.2A10 10 0 0 1 83.7 20.4A10 10 0 0 1 101.6 15.6A10 10 0 0 1 120 14ZM120 25A95 95 0 1 0 120 215A95 95 0 1 0 120 25Z"/>
+<circle cx="120" cy="120" r="86" fill="none" stroke="#5A189A" stroke-width="3"/>
+<circle cx="120" cy="120" r="78" fill="none" stroke="#5A189A" stroke-width="5" stroke-linecap="round" stroke-dasharray="0 12.25"/>
+<g id="emblem" fill="#5A189A" stroke="#5A189A" stroke-linecap="round" stroke-linejoin="round">
+<g id="wing" fill="none" stroke-width="4">
+<path d="M122 118Q132 98 146 92Q158 84 166 66Q176 88 174 108Q162 102 152 112Q144 108 134 124Q128 122 122 130"/>
+<path d="M146 92L174 108M146 92L152 112M146 92L134 124" stroke-width="3"/>
+</g>
+<g id="tower" stroke-width="1">
+<rect x="82" y="90" width="40" height="86"/>
+<path d="M75 94V72H86V80H95V72H106V80H115V72H126V94Z"/>
+<path d="M100 72V54" fill="none" stroke-width="3"/>
+<path d="M101 54L118 59L101 64Z"/>
+</g>
+<path d="M78 177H162" fill="none" stroke-width="4"/>
+</g>
+</g>
+<g id="specks" fill="#5A189A"><circle cx="182" cy="217.4" r="1.4"/><circle cx="235.2" cy="116" r="1.6"/><circle cx="203.5" cy="38.3" r="2.2"/></g>
+</g>
+</svg>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400">
+<title>Build-a-Dino: head with three horns</title>
+<g id="part">
+<g id="horns" fill="#FFF3D6" stroke="#0A2540" stroke-opacity=".6" stroke-width="3" stroke-linejoin="round">
+<path d="M509 74C511 62 513 52 516 40C523 50 528 60 531 72Z"/>
+<path d="M535 74C538 60 542 50 547 38C552 50 555 62 557 75Z"/>
+<path d="M561 82C565 72 570 64 577 54C579 64 580 74 580 88Z"/>
+</g>
+<path d="M505 67C540 66 575 76 586 100C594 120 588 146 562 156C548 162 530 164 505 163A48 48 0 0 1 457 115A48 48 0 0 1 505 67Z" fill="#52B788" stroke="#0A2540" stroke-opacity=".6" stroke-width="3" stroke-linejoin="round"/>
+<ellipse cx="580" cy="100" rx="2.6" ry="2" fill="#0A2540" opacity=".55"/>
+<path id="mouth" d="M548 139Q566 148 583 135" fill="none" stroke="#0A2540" stroke-opacity=".8" stroke-width="3" stroke-linecap="round"/>
+<g id="eyes">
+<ellipse cx="524" cy="98" rx="13" ry="14" fill="#FFFFFF" stroke="#0A2540" stroke-opacity=".6" stroke-width="2"/>
+<ellipse cx="528" cy="100" rx="7" ry="8.5" fill="#0A2540"/>
+<circle cx="530.5" cy="96.5" r="2.6" fill="#FFFFFF"/>
+</g>
+</g>
+</svg>
