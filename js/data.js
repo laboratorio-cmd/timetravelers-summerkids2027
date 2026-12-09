@@ -202,6 +202,6 @@ const CREDITS = [
     url: "https://commons.wikimedia.org/wiki/File:Eilean_Donan_Castle,_Scotland_-_Jan_2011.jpg" },
   { file: "assets/img/m4.jpg", what: "Beach in Madagascar with pirogues and palm trees", author: "Aleix Cabarrocas Garcia", license: "CC BY 2.0",
     url: "https://commons.wikimedia.org/wiki/File:Beach_in_Madagascar_with_pirogues_and_palm_trees.jpg" },
-  { file: "assets/img/m5.jpg", what: "Shanghai skyline from the Bund", author: "Ver ficha en Wikimedia Commons", license: "Ver ficha",
-    url: "https://commons.wikimedia.org/wiki/File:Shanghai_skyline_from_the_bund.jpg" },
+  { file: "assets/img/m5.jpg", what: "Gardens by the Bay, Marina Bay, Singapore (2023)", author: "Diego Delso", license: "CC BY-SA 4.0",
+    url: "https://commons.wikimedia.org/wiki/File:Gardens_by_the_Bay,_Marina_Bay,_Singapur,_2023-08-19,_DD_05-07_HDR.jpg" },
 ];

@@ -46,6 +46,5 @@ Cada sesión tiene además `frame`, la frase modelo de la Speaking Wheel para lo
 
 ## Créditos y licencias
 - **Fotos:** Wikimedia Commons. El autor y la licencia de cada foto están en `js/data.js` (`CREDITS`) y en la página `#/credits`.
-  - **Pendiente:** confirmar el autor y la licencia de la foto de Shanghái (`m5.jpg`) en su ficha de Commons y completar la entrada en `CREDITS`. Si no se puede confirmar, reemplazar la foto.
 - **Íconos:** Twemoji, © Twitter, Inc. y colaboradores, licencia CC BY 4.0.
 - **Fuentes:** Fredoka y Nunito, licencia SIL OFL.
