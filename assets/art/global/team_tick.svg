@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+<title>Team Tick badge</title>
+<defs>
+<clipPath id="team_tick-ring-clip"><circle cx="120" cy="120" r="108"/></clipPath>
+<clipPath id="team_tick-face-clip"><circle cx="120" cy="120" r="82"/></clipPath>
+<clipPath id="team_tick-bolt-clip"><path d="M6-58L-26 8H-3L-14 58L28-10H5L24-58Z"/></clipPath>
+</defs>
+<g id="badge">
+<g id="ring">
+<circle cx="120" cy="120" r="108" fill="#094C99"/>
+<circle cx="115" cy="115" r="108" fill="#0B5FBF" clip-path="url(#team_tick-ring-clip)"/>
+<circle cx="120" cy="120" r="108" fill="none" stroke="#0A2540" stroke-opacity=".6" stroke-width="3"/>
+</g>
+<g id="ticks" fill="#F5F9FD">
+<rect x="117" y="15" width="6" height="15" rx="3"/><rect x="118" y="17" width="4" height="9" rx="2" transform="rotate(30 120 120)"/><rect x="118" y="17" width="4" height="9" rx="2" transform="rotate(60 120 120)"/><rect x="117" y="15" width="6" height="15" rx="3" transform="rotate(90 120 120)"/><rect x="118" y="17" width="4" height="9" rx="2" transform="rotate(120 120 120)"/><rect x="118" y="17" width="4" height="9" rx="2" transform="rotate(150 120 120)"/><rect x="117" y="15" width="6" height="15" rx="3" transform="rotate(180 120 120)"/><rect x="118" y="17" width="4" height="9" rx="2" transform="rotate(210 120 120)"/><rect x="118" y="17" width="4" height="9" rx="2" transform="rotate(240 120 120)"/><rect x="117" y="15" width="6" height="15" rx="3" transform="rotate(270 120 120)"/><rect x="118" y="17" width="4" height="9" rx="2" transform="rotate(300 120 120)"/><rect x="118" y="17" width="4" height="9" rx="2" transform="rotate(330 120 120)"/>
+</g>
+<g id="face">
+<circle cx="120" cy="120" r="82" fill="#1590D8"/>
+<circle cx="114" cy="114" r="82" fill="#1AA3EE" clip-path="url(#team_tick-face-clip)"/>
+<circle cx="120" cy="120" r="84" fill="none" stroke="#F5F9FD" stroke-width="5"/>
+<circle cx="120" cy="120" r="86.5" fill="none" stroke="#0A2540" stroke-opacity=".6" stroke-width="2"/>
+</g>
+<g id="emblem" stroke="#0A2540" stroke-opacity=".6" stroke-width="3" stroke-linejoin="round">
+<g id="bolt" transform="translate(154 128) scale(.9)" stroke-width="3.3">
+<path d="M6-58L-26 8H-3L-14 58L28-10H5L24-58Z" fill="#FFB703"/>
+<path d="M16-60H40V60H-14Z" fill="#F5A000" stroke="none" clip-path="url(#team_tick-bolt-clip)"/>
+<path d="M6-58L-26 8H-3L-14 58L28-10H5L24-58Z" fill="none"/>
+</g>
+<g id="clock-hands" transform="translate(92 130)">
+<path d="M-5 0L-4-24L-10-31L0-44L10-31L4-24L5 0Z" fill="#F5F9FD" transform="rotate(-65)"/>
+<path d="M-5.5 0L-4.5-38L-13-47L0-66L13-47L4.5-38L5.5 0L6 16Q0 24-6 16Z" fill="#F5F9FD"/>
+<circle r="11" fill="#F5F9FD"/>
+<circle r="4" fill="#0A2540" stroke="none"/>
+</g>
+</g>
+</g>
+</svg>

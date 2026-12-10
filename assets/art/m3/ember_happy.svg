@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+<title>Ember the shy baby dragon, happy</title>
+<defs>
+<clipPath id="ember-happy-body-clip"><path d="M200,188 C242,188 266,222 274,264 C284,308 276,346 240,356 C220,361 180,361 160,356 C124,346 116,308 126,264 C134,222 158,188 200,188 Z"/></clipPath>
+<clipPath id="ember-happy-head-clip"><path d="M200,58 C252,58 284,92 284,134 C284,176 250,200 200,200 C150,200 116,176 116,134 C116,92 148,58 200,58 Z"/></clipPath>
+</defs>
+<ellipse id="shadow" cx="200" cy="365" rx="118" ry="9" fill="#0A2540" fill-opacity=".12"/>
+<g stroke="#0A2540" stroke-opacity=".6" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<g id="tail">
+<path d="M256,352 C290,360 330,352 344,326 C348,316 348,306 346,298 L334,302 C334,320 318,336 292,338 C280,339 270,336 262,330 Z" fill="#E4502A"/>
+<path d="M330,304 C326,292 330,278 342,270 C352,280 355,294 349,304 C343,309 335,309 330,304 Z" fill="#D00000"/>
+<path d="M300,346 C314,344 326,338 334,328" fill="none" stroke="#C63A17" stroke-opacity="1" stroke-width="2.5"/>
+</g>
+<g id="wings">
+<g id="wing-left">
+<path d="M160,216 C140,198 112,180 88,170 C80,167 72,172 74,180 C78,196 86,214 96,230 Q108,222 118,238 Q130,230 138,248 Q150,242 158,256 Z" fill="#D00000"/>
+<path d="M98,184 L117,234 M122,196 L137,244" fill="none" stroke="#F4A261" stroke-opacity="1" stroke-width="2.5"/>
+</g>
+<g id="wing-right">
+<path d="M240,216 C260,198 288,180 312,170 C320,167 328,172 326,180 C322,196 314,214 304,230 Q292,222 282,238 Q270,230 262,248 Q250,242 242,256 Z" fill="#D00000"/>
+<path d="M302,184 L283,234 M278,196 L263,244" fill="none" stroke="#F4A261" stroke-opacity="1" stroke-width="2.5"/>
+</g>
+</g>
+<g id="body">
+<path d="M200,188 C242,188 266,222 274,264 C284,308 276,346 240,356 C220,361 180,361 160,356 C124,346 116,308 126,264 C134,222 158,188 200,188 Z" fill="#E4502A" stroke="none"/>
+<path clip-path="url(#ember-happy-body-clip)" d="M228,192 C254,212 266,252 266,292 C266,326 254,348 230,360 L320,370 L320,180 Z" fill="#C63A17" stroke="none"/>
+<g id="belly">
+<path d="M200,226 C226,226 242,258 244,292 C246,326 232,352 200,354 C168,352 154,326 156,292 C158,258 174,226 200,226 Z" fill="#F4A261" stroke-width="2"/>
+<path d="M170,256 Q200,266 230,256 M161,282 Q200,293 239,282 M160,308 Q200,319 240,308 M166,334 Q200,344 234,334" fill="none" stroke="#E08A45" stroke-opacity="1" stroke-width="2.5"/>
+</g>
+<path d="M200,188 C242,188 266,222 274,264 C284,308 276,346 240,356 C220,361 180,361 160,356 C124,346 116,308 126,264 C134,222 158,188 200,188 Z" fill="none"/>
+</g>
+<g id="legs">
+<ellipse cx="146" cy="318" rx="27" ry="33" transform="rotate(12 146 318)" fill="#E4502A"/>
+<ellipse cx="254" cy="318" rx="27" ry="33" transform="rotate(-12 254 318)" fill="#E4502A"/>
+<path d="M134,356 C132,342 144,334 160,334 C176,334 188,342 188,356 C188,363 182,367 175,367 H147 C140,367 134,363 134,356 Z" fill="#E4502A"/>
+<path d="M266,356 C268,342 256,334 240,334 C224,334 212,342 212,356 C212,363 218,367 225,367 H253 C260,367 266,363 266,356 Z" fill="#E4502A"/>
+<g fill="#FFE8C2" stroke-width="2">
+<ellipse cx="149" cy="360" rx="4" ry="3.4"/><ellipse cx="160" cy="362" rx="4" ry="3.4"/><ellipse cx="171" cy="360" rx="4" ry="3.4"/>
+<ellipse cx="229" cy="360" rx="4" ry="3.4"/><ellipse cx="240" cy="362" rx="4" ry="3.4"/><ellipse cx="251" cy="360" rx="4" ry="3.4"/>
+</g>
+</g>
+<g id="paws">
+<ellipse cx="172" cy="270" rx="12" ry="24" transform="rotate(-50 172 270)" fill="#E4502A"/>
+<ellipse cx="228" cy="270" rx="12" ry="24" transform="rotate(50 228 270)" fill="#E4502A"/>
+<path d="M184,276 L189,281 M218,276 L211,281" fill="none" stroke-width="2"/>
+</g>
+<g id="head">
+<path d="M190,62 C190,52 196,46 200,42 C204,46 210,52 210,62 Z" fill="#D00000"/>
+<g id="horns" fill="#FFE8C2">
+<path d="M160,76 C152,58 154,42 164,32 C172,42 180,58 182,70 Z"/>
+<path d="M240,76 C248,58 246,42 236,32 C228,42 220,58 218,70 Z"/>
+</g>
+<g id="ears">
+<path d="M126,118 C108,104 90,104 80,110 C88,126 104,138 124,142 Z" fill="#D00000"/>
+<path d="M118,122 C106,115 96,115 90,117 C96,126 106,131 118,134 Z" fill="#F4A261" stroke="none"/>
+<path d="M274,118 C292,104 310,104 320,110 C312,126 296,138 276,142 Z" fill="#D00000"/>
+<path d="M282,122 C294,115 304,115 310,117 C304,126 294,131 282,134 Z" fill="#F4A261" stroke="none"/>
+</g>
+<path d="M200,58 C252,58 284,92 284,134 C284,176 250,200 200,200 C150,200 116,176 116,134 C116,92 148,58 200,58 Z" fill="#E4502A" stroke="none"/>
+<path clip-path="url(#ember-happy-head-clip)" d="M232,64 C262,82 272,116 268,150 C262,180 238,196 200,202 L320,220 L320,40 Z" fill="#C63A17" stroke="none"/>
+<path d="M200,58 C252,58 284,92 284,134 C284,176 250,200 200,200 C150,200 116,176 116,134 C116,92 148,58 200,58 Z" fill="none"/>
+<ellipse id="muzzle" cx="200" cy="164" rx="42" ry="27" fill="#F4A261" stroke="none"/>
+<g id="nostrils" fill="#C63A17" stroke="none">
+<ellipse cx="189" cy="151" rx="3" ry="2.2"/><ellipse cx="211" cy="151" rx="3" ry="2.2"/>
+</g>
+<g id="eyes" stroke="none">
+<ellipse cx="160" cy="121" rx="14" ry="18" fill="#0A2540"/>
+<ellipse cx="240" cy="121" rx="14" ry="18" fill="#0A2540"/>
+<circle cx="165" cy="114" r="5.5" fill="#FFFFFF"/><circle cx="245" cy="114" r="5.5" fill="#FFFFFF"/>
+<circle cx="156" cy="129" r="2.4" fill="#FFFFFF"/><circle cx="236" cy="129" r="2.4" fill="#FFFFFF"/>
+</g>
+<g id="brows" fill="none" stroke="#A8300F" stroke-opacity="1" stroke-width="3.5">
+<path d="M146,97 Q158,90 172,91"/><path d="M254,97 Q242,90 228,91"/>
+</g>
+<g id="cheeks" fill="#FF8FA3" fill-opacity=".55" stroke="none">
+<ellipse cx="138" cy="152" rx="12" ry="7"/><ellipse cx="262" cy="152" rx="12" ry="7"/>
+</g>
+<path id="mouth" d="M189,170 Q200,179 211,170" fill="none"/>
+</g>
+</g>
+</svg>

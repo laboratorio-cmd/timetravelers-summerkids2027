@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 240">
+<title>Time crystal</title>
+<defs>
+<clipPath id="crystal_15-clip"><path d="M100 12L148 74V166L100 228L52 166V74Z"/></clipPath>
+<linearGradient id="crystal_15-glow" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#fff" stop-opacity=".7"/>
+<stop offset=".55" stop-color="#fff" stop-opacity=".25"/>
+<stop offset="1" stop-color="#fff" stop-opacity="0"/>
+</linearGradient>
+</defs>
+<g id="crystal">
+<path id="crystal-base" d="M100 12L148 74V166L100 228L52 166V74Z" fill="#FFFFFF"/>
+<g id="facets">
+<path d="M100 12L52 74L76 82Z" fill="#CFE6FF" opacity=".55"/>
+<path d="M100 12L76 82H124Z" fill="#fff" opacity=".25"/>
+<path d="M100 12L124 82L148 74Z" fill="#0A2540" opacity=".05"/>
+<path d="M52 74L76 82V174L52 166Z" fill="#CFE6FF" opacity=".6"/>
+<path d="M124 82L148 74V166L124 174Z" fill="#0A2540" opacity=".16"/>
+<path d="M52 166L76 174L100 228Z" fill="#0A2540" opacity=".08"/>
+<path d="M76 174H124L100 228Z" fill="#0A2540" opacity=".2"/>
+<path d="M124 174L148 166L100 228Z" fill="#0A2540" opacity=".32"/>
+</g>
+<g id="rainbow" clip-path="url(#crystal_15-clip)" fill="none" stroke-width="7" stroke-linecap="round" opacity=".8"><path d="M40 120L160 20" stroke="#FFC8DD"/><path d="M40 146L160 46" stroke="#FFE6A3"/><path d="M40 172L160 72" stroke="#BDF2E0"/><path d="M40 198L160 98" stroke="#BDE0FE"/><path d="M40 224L160 124" stroke="#D9C8FF"/><path d="M40 250L160 150" stroke="#FFC8DD"/><path d="M40 276L160 176" stroke="#FFE6A3"/></g>
+<path id="glow" d="M100 50L114 88V158L100 186L86 158V88Z" fill="url(#crystal_15-glow)"/>
+<g id="facet-lines" fill="none" stroke="#0A2540" stroke-opacity=".35" stroke-width="2" stroke-linejoin="round">
+<path d="M52 74L76 82H124L148 74M76 82L100 12L124 82M52 166L76 174H124L148 166M76 174L100 228L124 174M76 82V174M124 82V174"/>
+</g>
+<g id="shine" stroke="#fff" stroke-linecap="round">
+<path d="M63 96V144" stroke-width="7"/>
+<path d="M63 157V158" stroke-width="7"/>
+<path d="M69 64L85 41" stroke-width="5" stroke-opacity=".85"/>
+</g>
+<path id="crystal-outline" d="M100 12L148 74V166L100 228L52 166V74Z" fill="none" stroke="#0A2540" stroke-opacity=".8" stroke-width="3" stroke-linejoin="round"/>
+</g>
+</svg>

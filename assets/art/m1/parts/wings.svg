@@ -1,0 +1,16 @@
+<svg viewBox="105.21 15.21 210.83 177.59" width="210.83" height="177.59" xmlns="http://www.w3.org/2000/svg">
+<title>Build-a-Dino: wings</title>
+<g id="part" stroke="#0A2540" stroke-opacity=".6" stroke-width="3" stroke-linejoin="round">
+<g id="wing-back">
+<path d="M295.8 154.6C306 120 306 72 294 28Q292.1 53.4 270 66Q275.5 90.3 258 108Q268.6 134.6 255.2 160.1A119.5 77.5 0 0 1 295.8 154.6Z" fill="#7CC4A0" stroke="none"/>
+<path d="M295.8 154.6C306 120 306 72 294 28C297 62 294 104 284 155.2A119.5 77.5 0 0 1 295.8 154.6Z" fill="#2D6A4F" stroke="none"/>
+<path d="M295.8 154.6C306 120 306 72 294 28Q292.1 53.4 270 66Q275.5 90.3 258 108Q268.6 134.6 255.2 160.1" fill="none"/>
+</g>
+<g id="wing-front">
+<path d="M288 168C268 116 226 70 172 46C152 38 134 33 118 32Q141.3 59.8 140 96Q168.8 109.5 178 140Q207.2 150.8 218 180Q252 166 288 168Z" fill="#95D5B2" stroke="none"/>
+<path d="M200 76L140 96M206 82L178 140" fill="none" stroke="#7CC4A0" stroke-opacity="1" stroke-width="4" stroke-linecap="round"/>
+<path d="M288 168C268 116 226 70 172 46C152 38 134 33 118 32C150 46 186 66 214 90C244 116 262 140 270 172Z" fill="#52B788" stroke="none"/>
+<path d="M288 168C268 116 226 70 172 46C152 38 134 33 118 32Q141.3 59.8 140 96Q168.8 109.5 178 140Q207.2 150.8 218 180Q252 166 288 168Z" fill="none"/>
+</g>
+</g>
+</svg>

@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+<title>Wrappy the friendly mummy, celebrating</title>
+<defs>
+<clipPath id="wrappy-celebrate-body-clip">
+<path d="M150,228 C150,206 172,196 200,196 C228,196 250,206 250,228 L256,306 C258,328 236,338 200,338 C164,338 142,328 144,306 Z"/>
+</clipPath>
+<clipPath id="wrappy-celebrate-head-clip">
+<path d="M130,140 C130,96 160,66 200,66 C240,66 270,96 270,140 C270,182 240,208 200,208 C160,208 130,182 130,140 Z"/>
+</clipPath>
+</defs>
+<ellipse id="shadow" cx="200" cy="371" rx="96" ry="9" fill="#0A2540" fill-opacity=".12"/>
+<g stroke="#0A2540" stroke-opacity=".6" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<g id="confetti" stroke="none">
+<rect x="62" y="85.5" width="11" height="5" rx="1" transform="rotate(25 67.5 88)" fill="#C9A227"/>
+<circle cx="110" cy="48" r="4.5" fill="#0077B6"/>
+<path d="M150,30 q3,-5 6,0 t6,0" transform="rotate(-12 156 30)" fill="none" stroke="#1AA3EE" stroke-opacity="1" stroke-width="3"/>
+<circle cx="236" cy="34" r="3.5" fill="#FF8FA3"/>
+<rect x="326" y="57.5" width="11" height="5" rx="1" transform="rotate(-30 331.5 60)" fill="#0077B6"/>
+<circle cx="344" cy="132" r="4" fill="#F5A000"/>
+<circle cx="56" cy="150" r="3.5" fill="#F5A000"/>
+<rect x="62" y="235.5" width="10" height="5" rx="1" transform="rotate(-20 67 238)" fill="#FF8FA3"/>
+<circle cx="340" cy="230" r="4" fill="#C9A227"/>
+<path d="M314,286 q3,-5 6,0 t6,0" transform="rotate(20 320 286)" fill="none" stroke="#0077B6" stroke-opacity="1" stroke-width="3"/>
+</g>
+<g id="body">
+<g id="legs">
+<path d="M160,318 H196 V358 C196,366 190,370 182,370 H170 C162,370 158,366 158,358 Z" fill="#F2E8D0"/>
+<path d="M204,318 H240 L242,358 C242,366 238,370 230,370 H218 C210,370 204,366 204,358 Z" fill="#DCCDA8"/>
+<path d="M159,336 L196,331 M158,352 L196,348 M204,334 L241,330 M204,350 L242,354" fill="none" stroke="#C2AE85" stroke-opacity="1" stroke-width="2"/>
+</g>
+<path d="M150,228 C150,206 172,196 200,196 C228,196 250,206 250,228 L256,306 C258,328 236,338 200,338 C164,338 142,328 144,306 Z" fill="#F2E8D0" stroke="none"/>
+<path clip-path="url(#wrappy-celebrate-body-clip)" d="M232,190 C246,206 250,220 248,240 L252,306 C254,324 246,334 228,344 L270,344 L270,190 Z" fill="#DCCDA8" stroke="none"/>
+</g>
+<g id="bandages">
+<g clip-path="url(#wrappy-celebrate-body-clip)" fill="none" stroke="#C2AE85" stroke-opacity="1" stroke-width="2.5">
+<path d="M136,238 L264,226 M136,262 L264,268 M136,286 L264,276 M136,310 L264,318 M136,330 L264,326"/>
+<path d="M176,262 L184,272 M224,286 L218,296" stroke-width="2"/>
+</g>
+<path d="M150,228 C150,206 172,196 200,196 C228,196 250,206 250,228 L256,306 C258,328 236,338 200,338 C164,338 142,328 144,306 Z" fill="none"/>
+<path id="loose-end-ankle" d="M238,358 C252,356 264,363 278,362 C286,361.5 292,364 296,369 L285,371.5 C270,372.5 254,372 238,370 Z" fill="#F2E8D0" stroke-width="2.5"/>
+</g>
+<g id="amulet">
+<path d="M178,206 L200,234 L222,206" fill="none" stroke="#C9A227" stroke-opacity="1" stroke-width="2.5"/>
+<ellipse cx="200" cy="246" rx="10" ry="12" fill="#0077B6" stroke="#C9A227" stroke-opacity="1" stroke-width="3.5"/>
+<ellipse cx="200" cy="246" rx="11.8" ry="13.8" fill="none" stroke-width="1.5" stroke-opacity=".5"/>
+<circle cx="197" cy="242" r="2.5" fill="#FFFFFF" fill-opacity=".75" stroke="none"/>
+</g>
+<g id="head">
+<path d="M130,140 C130,96 160,66 200,66 C240,66 270,96 270,140 C270,182 240,208 200,208 C160,208 130,182 130,140 Z" fill="#F2E8D0" stroke="none"/>
+<path d="M248,84 C262,100 270,118 270,140 C270,182 240,208 200,208 C236,196 258,172 260,140 C261,118 256,100 248,84 Z" fill="#DCCDA8" stroke="none"/>
+<g id="head-wraps" clip-path="url(#wrappy-celebrate-head-clip)" fill="none" stroke="#C2AE85" stroke-opacity="1" stroke-width="2.5">
+<path d="M150,76 C180,68 222,66 254,74 M124,92 C168,80 232,78 276,90 M124,108 C168,98 232,96 276,106 M124,140 L146,136 M124,158 L150,162 M254,146 L276,142 M252,164 L276,160 M124,194 C170,206 236,204 276,188 M150,212 C186,198 232,198 262,206"/>
+</g>
+<path d="M130,140 C130,96 160,66 200,66 C240,66 270,96 270,140 C270,182 240,208 200,208 C160,208 130,182 130,140 Z" fill="none"/>
+<g id="face-opening">
+<path d="M146,128 C150,116 172,112 200,113 C228,112 250,116 254,128 C258,142 256,156 248,162 C232,170 168,170 152,162 C144,156 142,142 146,128 Z" fill="#D2B585" stroke-width="2.5"/>
+<path d="M147.5,127 C152,117 172,113.5 200,114.5 C228,113.5 248,117 252.5,127 C238,123 220,121.5 200,121.5 C180,121.5 162,123 147.5,127 Z" fill="#BC9C6C" stroke="none"/>
+</g>
+<g id="eyes">
+<ellipse cx="178" cy="142" rx="11" ry="13" fill="#0A2540" stroke="none"/>
+<ellipse cx="222" cy="142" rx="11" ry="13" fill="#0A2540" stroke="none"/>
+<circle cx="181.8" cy="136.8" r="4.2" fill="#FFFFFF" stroke="none"/>
+<circle cx="225.8" cy="136.8" r="4.2" fill="#FFFFFF" stroke="none"/>
+<circle cx="174.5" cy="148" r="1.9" fill="#FFFFFF" stroke="none"/>
+<circle cx="218.5" cy="148" r="1.9" fill="#FFFFFF" stroke="none"/>
+</g>
+<path id="loose-end-head" d="M252,96 C264,86 278,96 292,86 C295,84 298,85 299,88 L302,98 C301,101 298,101 295,100 C282,106 270,100 258,110 Z" fill="#F2E8D0" stroke-width="2.5"/>
+<path id="strip-over" d="M226,103 C241,106 257,116 267,129 C266,134 264,138 261,141 C252,130 238,122 222,117 C222,112 223,107 226,103 Z" fill="#F2E8D0" stroke-width="2.5"/>
+<g id="cheeks" fill="#FF8FA3" fill-opacity=".4" stroke="none">
+<ellipse cx="158" cy="180" rx="9" ry="5"/><ellipse cx="242" cy="180" rx="9" ry="5"/>
+</g>
+<g id="mouth">
+<path d="M184,175 Q200,181 216,175 C214,189 207,195 200,195 C193,195 186,189 184,175 Z" fill="#7A2533" stroke="none"/>
+<path d="M191,190 Q200,184 209,190 Q205,195 200,195 Q195,195 191,190 Z" fill="#E46A78" stroke="none"/>
+<path d="M184,175 Q200,181 216,175 C214,189 207,195 200,195 C193,195 186,189 184,175 Z" fill="none" stroke-width="2.5"/>
+</g>
+</g>
+<g id="arm-left" transform="translate(152,234) rotate(140)">
+<path d="M-13,-4 C-13,-15 13,-15 13,-4 L14,52 C14,64 8,70 0,70 C-8,70 -14,64 -14,52 Z" fill="#F2E8D0"/>
+<ellipse cx="-13" cy="52" rx="5" ry="7.5" fill="#F2E8D0"/>
+<path d="M-12.5,12 L13,7 M-13,28 L13.5,24 M-13.5,44 L14,40 M-14,58 L13,56" fill="none" stroke="#C2AE85" stroke-opacity="1" stroke-width="2"/>
+</g>
+<g id="arm-right">
+<g transform="translate(248,234) rotate(-140)">
+<path d="M-13,-4 C-13,-15 13,-15 13,-4 L14,52 C14,64 8,70 0,70 C-8,70 -14,64 -14,52 Z" fill="#F2E8D0"/>
+<ellipse cx="13" cy="52" rx="5" ry="7.5" fill="#F2E8D0"/>
+<path d="M-12.5,12 L13,7 M-13,28 L13.5,24 M-13.5,44 L14,40 M-14,58 L13,56" fill="none" stroke="#C2AE85" stroke-opacity="1" stroke-width="2"/>
+</g>
+</g>
+</g>
+</svg>

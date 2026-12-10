@@ -1,0 +1,9 @@
+<svg viewBox="113.94 193.61 89.34 73.67" width="89.34" height="73.67" xmlns="http://www.w3.org/2000/svg">
+<title>Build-a-Dino: short tail</title>
+<g id="part">
+<path d="M193.1 199.9C170 204 142 220 126 236C118 244 118 256 128 258C150 262 172 262 189.1 258L194.8 255.9A112 70 0 0 1 198.5 202.4Z" fill="#52B788"/>
+<path d="M126 236C118 244 118 256 128 258C150 262 172 262 189.1 258C168 254 146 250 134 246C129 244 127 240 126 236Z" fill="#2D6A4F"/>
+<ellipse cx="160" cy="224" rx="7" ry="4.5" transform="rotate(-30 160 224)" fill="#2D6A4F"/>
+<path d="M193.1 199.9C170 204 142 220 126 236C118 244 118 256 128 258C150 262 172 262 189.1 258" fill="none" stroke="#0A2540" stroke-opacity=".6" stroke-width="3" stroke-linejoin="round"/>
+</g>
+</svg>

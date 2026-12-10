@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
+<title>Bolt the helper robot, happy</title>
+<g stroke="#0A2540" stroke-opacity=".6" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<ellipse id="shadow" cx="150" cy="282" rx="46" ry="7" fill="#0A2540" fill-opacity=".12" stroke="none"/>
+<g id="bolt">
+<g id="antenna">
+<rect x="147" y="50" width="6" height="34" rx="3" fill="#C9D6E4" stroke-width="2.5"/>
+<circle cx="150" cy="45" r="8.5" fill="#F5A000"/>
+<circle cx="147.2" cy="42.2" r="2.6" fill="#FFFFFF" fill-opacity=".85" stroke="none"/>
+</g>
+<g id="propeller">
+<path d="M146,80 C136,73 117,71 109,75.5 C103,79 109,86 121,86 C133,86 142,84 146,80 Z" fill="#1AA3EE"/>
+<path d="M154,80 C164,73 183,71 191,75.5 C197,79 191,86 179,86 C167,86 158,84 154,80 Z" fill="#1AA3EE"/>
+<path d="M112,81 C121,83.5 134,83.5 144,81.5 M156,81.5 C166,83.5 179,83.5 188,81" fill="none" stroke="#1386C7" stroke-opacity="1" stroke-width="2"/>
+<rect x="142.5" y="76" width="15" height="14" rx="4.5" fill="#0B5FBF"/>
+</g>
+<g id="body">
+<circle cx="150" cy="160" r="72" fill="#FFFFFF" stroke="none"/>
+<path d="M102.4,106 Q150,122 197.6,106 A72,72 0 0 0 102.4,106 Z" fill="#0B5FBF" stroke="none"/>
+<path d="M102.4,106 Q150,122 197.6,106" fill="none" stroke-width="2"/>
+<path d="M116,101 Q126,94 138,92" fill="none" stroke="#4C91DE" stroke-opacity="1" stroke-width="3"/>
+<path d="M87.7,196 Q150,214 212.3,196 A72,72 0 0 1 203.7,208 Q150,226 96.3,208 A72,72 0 0 1 87.7,196 Z" fill="#1AA3EE" stroke-width="2"/>
+<g fill="#F5F9FD" stroke="none">
+<circle cx="130" cy="210" r="2.4"/><circle cx="150" cy="211.5" r="2.4"/><circle cx="170" cy="210" r="2.4"/>
+</g>
+<path d="M217.7,135.4 A72,72 0 0 1 125.4,227.7 A90,90 0 0 0 217.7,135.4 Z" fill="#0B5FBF" fill-opacity=".11" stroke="none"/>
+<circle cx="150" cy="160" r="72" fill="none"/>
+</g>
+<g id="screen">
+<rect x="98" y="118" width="104" height="74" rx="30" fill="#0B5FBF" stroke-width="2"/>
+<rect x="105" y="125" width="90" height="60" rx="24" fill="#0A2540" stroke="none"/>
+<path d="M114,141 Q116,132 126,130" fill="none" stroke="#FFFFFF" stroke-opacity=".22" stroke-width="3"/>
+</g>
+<g id="eyes" fill="none" stroke="#7FE7FF" stroke-opacity="1" stroke-width="7">
+<path d="M117,157 Q128,141 139,157"/>
+<path d="M161,157 Q172,141 183,157"/>
+</g>
+<path id="mouth" d="M141,170 Q150,177 159,170" fill="none" stroke="#7FE7FF" stroke-opacity="1" stroke-width="4"/>
+<g id="arm-left" transform="translate(82,172) rotate(18)">
+<rect x="-7" y="0" width="14" height="32" rx="7" fill="#FFFFFF"/>
+<ellipse cx="10.5" cy="38" rx="4.5" ry="6.5" transform="rotate(-25 10.5 38)" fill="#0B5FBF"/>
+<path d="M-11,32 C-11,27 -7,25 0,25 C7,25 11,27 11,32 V40 C11,48 6,53 0,53 C-6,53 -11,48 -11,40 Z" fill="#0B5FBF"/>
+<circle r="11" fill="#0B5FBF"/>
+<circle r="4.5" fill="#1AA3EE" stroke-width="2"/>
+</g>
+<g id="arm-right" transform="translate(218,172) rotate(-118)">
+<rect x="-7" y="0" width="14" height="32" rx="7" fill="#FFFFFF"/>
+<ellipse cx="10.5" cy="38" rx="4.5" ry="6.5" transform="rotate(-25 10.5 38)" fill="#0B5FBF"/>
+<path d="M-11,32 C-11,27 -7,25 0,25 C7,25 11,27 11,32 V40 C11,48 6,53 0,53 C-6,53 -11,48 -11,40 Z" fill="#0B5FBF"/>
+<circle r="11" fill="#0B5FBF"/>
+<circle r="4.5" fill="#1AA3EE" stroke-width="2"/>
+</g>
+<path id="wave" d="M270,122 Q279,127 281,137 M278,112 Q291,119 293,134" fill="none" stroke-width="2.5" stroke-opacity=".35"/>
+</g>
+</g>
+</svg>

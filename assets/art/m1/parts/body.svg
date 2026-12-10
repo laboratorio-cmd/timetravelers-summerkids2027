@@ -1,0 +1,10 @@
+<svg viewBox="166.16 140.16 267.68 183.68" width="267.68" height="183.68" xmlns="http://www.w3.org/2000/svg">
+<title>Build-a-Dino: body</title>
+<g id="part">
+<ellipse cx="300" cy="232" rx="118" ry="76" fill="#52B788" stroke="#0A2540" stroke-opacity=".6" stroke-width="3"/>
+<ellipse cx="310" cy="262" rx="70" ry="26" fill="#FFFFFF" opacity=".3"/>
+<ellipse cx="262" cy="183" rx="14" ry="8.5" transform="rotate(-8 262 183)" fill="#2D6A4F"/>
+<ellipse cx="298" cy="174" rx="9.5" ry="6" transform="rotate(3 298 174)" fill="#2D6A4F"/>
+<ellipse cx="231" cy="200" rx="8" ry="5.5" transform="rotate(-28 231 200)" fill="#2D6A4F"/>
+</g>
+</svg>
