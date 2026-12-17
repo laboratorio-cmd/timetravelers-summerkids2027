@@ -7,7 +7,9 @@
   const app = $("#app");
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const pad = n => String(n).padStart(2, "0");
-  const om = (code, cls = "") => code ? `<img class="om ${cls}" src="assets/om/${code}.svg" alt="" aria-hidden="true" loading="lazy">` : "";
+  const om = (code, cls = "") => !code ? "" : SK.cutouts[code]
+    ? `<img class="om cut ${cls}" src="assets/cut/${SK.cutouts[code].file}" alt="" aria-hidden="true" loading="lazy">`
+    : `<img class="om ${cls}" src="assets/om/${code}.svg" alt="" aria-hidden="true" loading="lazy">`;
   const photo = (f, alt = "", cls = "") => `<img class="ph ${cls}" src="assets/photos/${esc(f)}" alt="${esc(alt)}" loading="lazy">`;
   const pic = (it, cls = "") => it.img ? photo(it.img, it.w, cls) : it.o ? om(it.o, cls) : "";
   const mission = n => SK.missions[n];
@@ -69,13 +71,28 @@
       case "draw": return `<div class="b-draw"><span>${om("1F58D")} ${esc(b.label)}</span></div>`;
       case "secret": return `<div class="b-secret"><button class="btn ghost reveal" data-reveal>${om("1F50E")} ${esc(b.label)}</button><div class="hidden-c" hidden>${b.text ? `<p>${esc(b.text)}</p>` : ""}${b.items ? `<div class="b-items"><div class="grid">${b.items.map(it => `<figure class="it">${pic(it)}<figcaption>${esc(it.w)}</figcaption></figure>`).join("")}</div></div>` : ""}</div></div>`;
       case "levelup": return `<div class="b-level"><span class="lbl">${om("1F680")} Level up</span><ul>${b.lines.map(l => `<li>${esc(l)}${spk(l)}</li>`).join("")}</ul></div>`;
+      case "act": return actHTML(b, m, opt);
+      case "rule": return `<div class="b-rule"><h4>${om("1F9E9", "h")} ${esc(b.title)}</h4>${b.text ? `<p class="r-txt">${esc(b.text)}</p>` : ""}
+        <ul class="r-ex">${b.examples.map(x => `<li><span>${marks(x)}</span>${spk(x.replace(/\*\*/g, ""))}</li>`).join("")}</ul>
+        ${b.es ? `<div class="r-es"><button class="btn ghost sm" data-reveal>${om("1F1E8-1F1F1", "b")} En español</button><p hidden>${esc(b.es)}</p></div>` : ""}</div>`;
+      case "pron": return `<div class="b-pron"><span class="lbl">${om("1F444")} Say it well</span><p>${esc(b.text)}</p><div class="b-words">${b.words.map(w => `<button class="chip" data-say="${esc(w.replace(/\*\*/g, ""))}"><span>${marks(w)}</span>${om("1F50A")}</button>`).join("")}</div></div>`;
       case "widget": return widget(b.id, m, opt);
       default: return "";
     }
   }
-  const frame = l => esc(l).replace(/…|_{2,}/g, '<span class="blank">…</span>');
+  const frame = l => `<span class="ft">${esc(l).replace(/…|_{2,}/g, '<span class="blank">…</span>')}</span>`;
+  const marks = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<mark>$1</mark>");
+  const KINDS = { game: ["1F3B2", "Game"], speaking: ["1F5E3", "Speaking"], listening: ["1F442", "Listening"], reading: ["1F4D6", "Reading"], writing: ["270F", "Writing"], moving: ["1F3C3", "Move"], drawing: ["1F58D", "Drawing"] };
+  // Activity container: title, minutes, kind, one-line instruction and its own blocks
+  function actHTML(a, m, opt = {}, id = "") {
+    const k = KINDS[a.kind] || KINDS.game;
+    return `<section class="b-act k-${esc(a.kind || "game")}"${id ? ` id="${id}"` : ""}><header>${om(k[0], "h")}<b>${esc(a.title)}</b><span class="a-kind">${k[1]}</span>${a.mins ? `<span class="a-min">${a.mins} min</span>` : ""}</header>
+      ${a.how ? `<p class="a-how">${esc(a.how)}${opt.print ? "" : spk(a.how)}</p>` : ""}${blocks(a.blocks, m, opt)}</section>`;
+  }
+  const shuffle = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
+  const jattr = o => esc(JSON.stringify(o));
   const modelHTML = lines => `<div class="b-model"><button class="btn sm playall" data-playall>${om("25B6")} Play all</button>${lines.map(([who, t]) =>
-    `<p class="ml ${who === "A" ? "a" : "b"}"><span class="who">${esc(who)}</span><span class="t">${esc(t)}</span>${spk(t)}</p>`).join("")}</div>`;
+    `<p class="ml ${who === "A" ? "a" : who === "C" ? "c" : who === "D" ? "d" : "b"}"><span class="who">${esc(who)}</span><span class="t">${esc(t)}</span>${spk(t)}</p>`).join("")}</div>`;
   const wordsHTML = items => `<div class="b-words">${items.map(it => `<button class="chip" data-say="${esc(it.w)}">${pic(it)}<span>${esc(it.w)}</span></button>`).join("")}</div>`;
 
   /* ---------- widgets ---------- */
@@ -91,6 +108,13 @@
       case "draw": return `<div class="w-draw" data-w='${esc(JSON.stringify(w.cards))}'><div class="dcard empty"><span>${om("1F0CF")}</span><b>${esc(w.label)}</b></div><button class="btn" data-draw>${om("1F3B2", "b")} Draw a card</button></div>`;
       case "postcard": return postcardHTML(w);
       case "match": return matchHTML(w);
+      case "quiz": return `<div class="w-quiz" data-w="${jattr(w)}" data-i="0">${quizBody(w, 0)}</div>`;
+      case "order": return `<div class="w-order" data-w="${jattr(w)}" data-i="0">${orderBody(w, 0)}</div>`;
+      case "memory": return memoryHTML(w);
+      case "bingo": return bingoCaller(w, m, id);
+      case "wheel": return wheelHTML(w);
+      case "reveal": return `<div class="w-reveal" data-w="${jattr(w)}" data-i="0">${revealBody(w, 0)}</div>`;
+      case "sort": return sortHTML(w);
       default: return "";
     }
   }
@@ -102,8 +126,83 @@
       case "draw": return `<div class="b-items"><h4>${esc(w.label)}s</h4><div class="grid">${w.cards.map(c => `<figure class="it">${pic(c)}<figcaption>${esc(c.w)}</figcaption></figure>`).join("")}</div></div>`;
       case "postcard": return `<div class="pc-print"><div class="pc-l">${w.prompts.map(p => `<div class="fl"><span>${esc(p)}</span><i></i></div>`).join("")}</div><div class="pc-r"><div class="stamp-box">${om("1F4EE")}</div><div class="fl"><span>To:</span><i></i></div><div class="fl"><span></span><i></i></div></div></div>`;
       case "match": return `<div class="b-items"><div class="grid">${w.pairs.map(p => `<figure class="it">${pic(p)}<figcaption>${esc(p.w)}</figcaption></figure>`).join("")}</div></div>`;
+      case "quiz": return `<ol class="pr-quiz">${w.items.map(it => `<li>${it.say ? `<span class="small">Listen.</span> ` : ""}${it.o || it.img ? pic(it, "qpic") : ""}${esc(it.q || "")}
+        <span class="opts">${it.options.map((o, k) => `<span>${"abcdef"[k]}) ${typeof o === "string" ? esc(o) : pic(o, "opic") + esc(o.w || "")}</span>`).join("")}</span></li>`).join("")}</ol>`;
+      case "order": return `<ol class="pr-order">${w.items.map(s => `<li><span class="scr">${shuffle(s.split(/\s+/)).map(esc).join("  /  ")}</span><i></i></li>`).join("")}</ol>`;
+      case "memory": return `<div class="pr-mem">${w.pairs.flatMap(p => [`<div>${pic(p)}</div>`, `<div><b>${esc(p.w)}</b></div>`]).join("")}</div><p class="small">Cut out the cards. Play in pairs.</p>`;
+      case "bingo": return `<div class="pr-bingo">${[0, 1, 2, 3].map(() => bingoGrid(w, false)).join("")}</div>`;
+      case "wheel": case "reveal": return `<div class="b-items"><div class="grid">${w.items.map(it => `<figure class="it">${pic(it)}<figcaption>${esc(it.w)}</figcaption></figure>`).join("")}</div></div>`;
+      case "sort": return `<table class="pr-sort"><thead><tr>${w.groups.map(g => `<th>${g.o ? om(g.o) : ""} ${esc(g.w)}</th>`).join("")}</tr></thead><tbody>${Array.from({ length: Math.ceil(w.items.length / w.groups.length) + 1 }, () => `<tr>${w.groups.map(() => "<td></td>").join("")}</tr>`).join("")}</tbody></table>
+        <p class="small">Write the words in the right group: ${shuffle(w.items).map(i => esc(i.w)).join(" · ")}</p>`;
       default: return "";
     }
+  }
+
+  /* quiz: one question at a time (choose, listen and choose, true/false, odd one out) */
+  function quizBody(w, i) {
+    const it = w.items[i], opts = shuffle(it.options.map((o, k) => ({ o, k })));
+    return `<div class="qz-top"><span class="qz-n">${w.title ? esc(w.title) + " · " : ""}${i + 1} / ${w.items.length}</span>
+      <span><button class="btn ghost sm" data-qz="-1"${i ? "" : " disabled"}>←</button> <button class="btn ghost sm" data-qz="1"${i < w.items.length - 1 ? "" : " disabled"}>Next →</button></span></div>
+      <div class="qz-q">${it.say ? `<button class="btn big qz-listen" data-say="${esc(it.say)}">${om("1F50A", "b")} Listen</button>` : ""}${it.o || it.img ? pic(it, "qpic") : ""}${it.q ? `<p>${esc(it.q)}${it.say ? "" : spk(it.q)}</p>` : ""}</div>
+      <div class="qz-opts${opts.some(x => typeof x.o !== "string") ? " pics" : ""}">${opts.map(({ o, k }) => `<button class="qz-o" data-k="${k}" data-a="${it.a}">${typeof o === "string" ? esc(o) : pic(o, "opic") + `<span>${esc(o.w || "")}</span>`}</button>`).join("")}</div>`;
+  }
+  /* order: tap the words to build the sentence */
+  function orderBody(w, i) {
+    const s = w.items[i], parts = s.split(/\s+/);
+    let sh; do { sh = shuffle(parts.map((p, k) => ({ p, k }))); } while (parts.length > 2 && sh.every((x, j) => x.k === j));
+    return `<div class="qz-top"><span class="qz-n">${w.title ? esc(w.title) + " · " : ""}${i + 1} / ${w.items.length}</span>
+      <span><button class="btn ghost sm" data-od="-1"${i ? "" : " disabled"}>←</button> <button class="btn ghost sm" data-od="1"${i < w.items.length - 1 ? "" : " disabled"}>Next →</button></span></div>
+      <div class="od-line" data-ans="${esc(s)}"></div>
+      <div class="od-pool">${sh.map(x => `<button class="od-w">${esc(x.p)}</button>`).join("")}</div>
+      <p class="od-tools"><button class="btn sm" data-od-check>${om("2705", "b")} Check</button> <button class="btn ghost sm" data-od-show>Show</button></p>`;
+  }
+  /* memory: picture card + word card, called by grid position (A1, B3…) */
+  function memoryHTML(w) {
+    const cards = shuffle(w.pairs.flatMap((p, i) => [{ i, t: "p", p }, { i, t: "w", p }]));
+    const cols = cards.length > 12 ? 4 : cards.length > 8 ? 4 : 3;
+    return `<div class="w-mem" data-w="${jattr(w)}"><div class="mem-grid c${cols}">${cards.map((c, j) => `<button class="mem-c" data-i="${c.i}" data-t="${c.t}"><span class="mem-back">${"ABCDEFGH"[Math.floor(j / cols)]}${j % cols + 1}</span>
+      <span class="mem-front">${c.t === "p" ? pic(c.p).replace(' loading="lazy"', "") : `<b>${esc(c.p.w)}</b>`}</span></button>`).join("")}</div>
+      <p class="hint">Students say two cards: "A1 and C3!" <button class="btn ghost sm" data-mem-new>Start again</button></p></div>`;
+  }
+  /* bingo: the teacher calls, each student opens a different card */
+  function bingoGrid(w, live) {
+    const n = w.size || 3, pick = shuffle(w.items).slice(0, n * n);
+    return `<div class="bingo-g s${n}">${pick.map(it => `<button class="bg-c"${live ? "" : " disabled"}>${pic(it)}<span>${esc(it.w)}</span></button>`).join("")}</div>`;
+  }
+  function bingoCaller(w, m, id) {
+    return `<div class="w-bingo" data-w="${jattr(w)}"><div class="bc-card"><span class="bc-empty">${om("1F3B1")}<b>Bingo!</b></span></div>
+      <p class="bc-tools"><button class="btn" data-bingo-call>${om("1F3B2", "b")} Call a word</button>
+      <button class="btn ghost sm" data-copy="${esc(absLink(`/c/${m.n}/bingo/${id}`))}">${om("1F517", "b")} Copy bingo card link</button>
+      <button class="btn ghost sm" data-bingo-new>New game</button></p><div class="bc-called"></div>
+      <p class="hint">Paste the link in the Meet chat: every student gets a different card.</p></div>`;
+  }
+  /* wheel of prompts */
+  function wheelHTML(w) {
+    const n = w.items.length, R = 100, cols = ["#F5A000", "#2F6DB5", "#E4572E", "#0E9AA7", "#8E44AD", "#2E8B57"];
+    const seg = (i) => { const a0 = (i / n) * 2 * Math.PI - Math.PI / 2, a1 = ((i + 1) / n) * 2 * Math.PI - Math.PI / 2;
+      const p = a => `${110 + R * Math.cos(a)},${110 + R * Math.sin(a)}`, mid = (a0 + a1) / 2;
+      const cx = 110 + R * .62 * Math.cos(mid), cy = 110 + R * .62 * Math.sin(mid), it = w.items[i];
+      const icon = it.o ? (SK.cutouts[it.o] ? `assets/cut/${SK.cutouts[it.o].file}` : `assets/om/${it.o}.svg`) : "";
+      return `<path d="M110,110 L${p(a0)} A${R},${R} 0 ${n === 1 ? 1 : 0},1 ${p(a1)} Z" fill="${cols[i % cols.length]}" stroke="#fff" stroke-width="2"/>` +
+        (icon ? `<image href="${icon}" x="${cx - 15}" y="${cy - 15}" width="30" height="30"/>` : `<text x="${cx}" y="${cy + 6}" text-anchor="middle" class="wh-n">${i + 1}</text>`); };
+    return `<div class="w-wheel" data-w="${jattr(w)}"><div class="wh-box"><svg class="wh" viewBox="0 0 220 220">${w.items.map((_, i) => seg(i)).join("")}<circle cx="110" cy="110" r="16" fill="#0A2540"/></svg><span class="wh-ptr"></span></div>
+      <div class="wh-r"><div class="wh-res"><span class="small">${esc(w.title || "Spin the wheel!")}</span></div><button class="btn big" data-spin>${om("1F3A1", "b")} Spin</button></div></div>`;
+  }
+  /* mystery picture: start zoomed in, zoom out step by step */
+  const ZOOMS = [5, 3.2, 2, 1];
+  function revealBody(w, i) {
+    const it = w.items[i], fx = 20 + Math.round(Math.random() * 60), fy = 20 + Math.round(Math.random() * 60);
+    return `<div class="qz-top"><span class="qz-n">${w.title ? esc(w.title) + " · " : ""}${i + 1} / ${w.items.length}</span>
+      <span><button class="btn ghost sm" data-rv="-1"${i ? "" : " disabled"}>←</button> <button class="btn ghost sm" data-rv="1"${i < w.items.length - 1 ? "" : " disabled"}>Next →</button></span></div>
+      <div class="rv-box" data-z="0"><div class="rv-in" style="transform:scale(${ZOOMS[0]});transform-origin:${fx}% ${fy}%">${pic(it, "rv-pic")}</div></div>
+      <p class="rv-tools"><button class="btn" data-rv-out>${om("1F50D", "b")} Zoom out</button> <button class="btn ghost" data-rv-show>Show the answer</button></p>
+      <p class="rv-ans" hidden><b>${esc(it.w)}</b>${spk(it.w)}</p>`;
+  }
+  /* sort into groups */
+  function sortHTML(w) {
+    return `<div class="w-sort" data-w="${jattr(w)}"><div class="so-pool">${shuffle(w.items.map((it, k) => ({ it, k }))).map(({ it, k }) => `<button class="so-i" data-g="${it.g}">${pic(it)}<span>${esc(it.w)}</span></button>`).join("")}</div>
+      <div class="so-groups n${w.groups.length}">${w.groups.map((g, i) => `<div class="so-g" data-gi="${i}"><h5>${g.o ? om(g.o) : ""} ${esc(g.w)}</h5><div class="so-in"></div></div>`).join("")}</div>
+      <p class="hint">Click a picture, then click its group. <button class="btn ghost sm" data-so-new>Start again</button></p></div>`;
   }
 
   // City map: blocks + streets, optional closable street segments
@@ -271,13 +370,14 @@
         <a class="btn ghost sm" href="${link("/m/" + md.n)}">← ${esc(md.name)}</a>
         <div class="ptitle"><span class="cn">Class ${pad(n)} · ${esc(SK.dates[n - 1])}</span><h1>${esc(m.title)}</h1></div>
         <span class="sp"></span>
+        ${((m.extras || {})[G] || []).length ? `<a class="btn ghost sm" href="${link(`/c/${n}/extra`)}">${om("2795", "b")} Extras</a>` : ""}
         <a class="btn ghost sm" href="${link(`/c/${n}/cards`)}">${om("1F0CF", "b")} Cards</a>
         <a class="btn ghost sm" href="${link(`/c/${n}/print`)}">${om("1F5A8", "b")} Print</a>
         <a class="btn ghost sm" href="${link(`/c/${n}/guide`)}" target="_blank" rel="noopener">${om("1F4D8", "b")} Guía</a>
       </div>
       <ol class="phases wrap">${SK.phases.map((p, i) => `<li class="${i === pi ? "on" : i < pi ? "done" : ""}"><a href="${link(`/c/${n}/p/${p.id}`)}">${om(p.o)}<span><b>${p.name}</b><small>${p.time}</small></span></a></li>`).join("")}</ol>
       <div class="stage wrap"><div class="stage-in" data-phase="${ph.id}">
-        <div class="stage-h"><span class="ph-chip">${om(ph.o)} ${ph.name} · ${ph.mins} min</span>${["practice", "mission", "share"].includes(ph.id) ? `<span class="g-chip">${grp.name} · ${grp.ages}</span>` : ""}</div>
+        <div class="stage-h"><span class="ph-chip">${om(ph.o)} ${ph.name} · ${ph.mins} min</span>${ph.id !== "explore" && ph.id !== "break" ? `<span class="g-chip">${grp.name} · ${grp.ages}</span>` : ""}</div>
         ${phaseHTML(m, md, ph.id)}
       </div></div>
       <div class="pres-nav wrap">
@@ -297,15 +397,18 @@
         <div class="pb-l"><p class="kicker">${esc(md.name)} · ${esc(m.where)}</p><h2 class="bigq">${esc(m.boarding.question)}${spk(m.boarding.question)}</h2>
         <div class="b-say"><span class="lbl">${om("1F5E3")} Answer</span>${m.boarding.frames.map(f => `<p class="bub a">${frame(f)}${spk(f)}</p>`).join("")}</div>
         <div class="goal">${om("1F3AF")} <span><b>Today's mission:</b> ${esc(m.goal)}</span></div></div>
-        <div class="pb-r">${photo(m.boarding.img || m.cover, m.title, "round")}</div></div>`;
+        <div class="pb-r">${photo(m.boarding.img || m.cover, m.title, "round")}</div></div>
+        ${((m.warmup || {})[g] || []).length ? `<h3 class="sec-t">${om("1F525", "h")} Warm-up games</h3><div class="acts">${m.warmup[g].map(a => actHTML(a, m)).join("")}</div>` : ""}`;
       case "explore": return `<div class="ph-explore">${blocks(m.explore.blocks, m)}
         <ol class="prompts">${m.explore.prompts.map(p => `<li>${esc(p)}${spk(p)}</li>`).join("")}</ol></div>`;
       case "prepare": return `<div class="ph-prep">
-        <div class="pp-l"><h3>${om("1F5E3", "h")} Listen and repeat</h3>${modelHTML(m.prepare.model)}
-          <div class="lang"><h4>English for today</h4>${m.language.map(l => `<span class="lchip">${frame(l)}${spk(l)}</span>`).join("")}</div></div>
-        <div class="pp-r"><h3>${om("1F4DA", "h")} Word bank</h3>${wordsHTML(m.prepare.words)}
-          <h3>${om("2705", "h")} Check</h3><ul class="icq">${m.prepare.check.map(c => { const mm = c.match(/^(.*?)\s*\(([^)]*)\)\s*$/); return `<li><span>${esc(mm ? mm[1] : c)}</span>${mm ? `<button class="ans" data-reveal-inline="${esc(mm[2])}">?</button>` : ""}</li>`; }).join("")}</ul></div></div>`;
-      case "practice": return `<div class="ph-group">${blocks(m.practice[g].blocks, m)}</div>`;
+        <div class="pp-l"><h3>${om("1F4AC", "h")} Today's phrases</h3><div class="lang">${m.language.map(l => `<span class="lchip">${frame(l)}${spk(l)}</span>`).join("")}</div>
+          <h3>${om("1F5E3", "h")} Listen and repeat</h3>${modelHTML(m.prepare.model)}</div>
+        <div class="pp-r"><h3>${om("1F4DA", "h")} Today's words</h3>${wordsHTML(m.prepare.words)}</div></div>
+        ${(m.focus || {})[g] ? `<div class="focus">${blocks(m.focus[g].blocks, m)}</div>` : ""}
+        <div class="icq-box"><h3>${om("2705", "h")} Check the mission</h3><ul class="icq">${m.prepare.check.map(c => { const mm = c.match(/^(.*?)\s*\(([^)]*)\)\s*$/); return `<li><span>${esc(mm ? mm[1] : c)}</span>${mm ? `<button class="ans" data-reveal-inline="${esc(mm[2])}">?</button>` : ""}</li>`; }).join("")}</ul></div>`;
+      case "practice": return `<div class="ph-group">${blocks(m.practice[g].blocks, m)}</div>
+        ${((m.extras || {})[g] || []).length ? `<p class="more">${om("2795", "b")} Need more? <a class="btn ghost sm" href="${link(`/c/${m.n}/extra`)}">Extra activities (${m.extras[g].length})</a></p>` : ""}`;
       case "break": return `<div class="ph-break"><h2>${om("2615", "xl")} Break time!</h2><p class="lead">Stand up. Drink some water. Look out of the window.</p>
         ${widget("_break", { n: m.n, widgets: { _break: { type: "timer", minutes: 10 } } }, {})}
         <ul class="moves"><li>${om("1F9CD")} Stand up</li><li>${om("1F4A7")} Drink water</li><li>${om("1F440")} Rest your eyes</li><li>${om("1F938")} Move!</li></ul></div>`;
@@ -327,7 +430,8 @@
           <h3>Two useful expressions</h3>${m.close.recap.map(r => `<p class="bub a">${frame(r)}${spk(r)}</p>`).join("")}
           <p class="small">Mark today's class in your passport.</p></div>
           ${last ? `<div class="pc-r stamp-time">${stampSVG(md, 220)}<p class="kicker">Stamp time!</p><h3>${esc(md.stamp)}</h3><p>${esc(md.criterion)}</p></div>` :
-            `<div class="pc-r next">${(() => { const nx = mission(m.n + 1); return nx ? `<p class="kicker">Next class · ${esc(SK.dates[m.n])}</p>${photo(nx.cover, nx.title, "round")}<h3>${esc(nx.title)}</h3>` : ""; })()}</div>`}</div>`;
+            `<div class="pc-r next">${(() => { const nx = mission(m.n + 1); return nx ? `<p class="kicker">Next class · ${esc(SK.dates[m.n])}</p>${photo(nx.cover, nx.title, "round")}<h3>${esc(nx.title)}</h3>` : ""; })()}</div>`}</div>
+          ${(m.exit || {})[g] ? `<div class="exit"><h3>${om("1F3AB", "h")} Exit ticket</h3>${blocks(m.exit[g].blocks, m)}</div>` : ""}`;
       }
     }
     return "";
@@ -364,6 +468,58 @@
       <footer class="sc-f">${om("1F512")} This is your card. Don't share your screen!</footer></section>`;
   }
 
+  /* Extra activities bank (more than the class needs, on purpose) */
+  function viewExtras(n) {
+    const m = mission(n); if (!m) return notFound();
+    renderSwitch(true);
+    const md = moduleOf(m), list = (m.extras || {})[G] || [];
+    const total = list.reduce((s, a) => s + (a.mins || 0), 0);
+    app.innerHTML = `<section class="pres" style="${modVars(md)}">
+      <div class="pres-top wrap"><a class="btn ghost sm" href="${link("/c/" + n + "/p/practice")}">← Class ${pad(n)}</a>
+        <div class="ptitle"><span class="cn">Class ${pad(n)} · ${esc(m.title)}</span><h1>Extra activities</h1></div><span class="sp"></span>
+        <a class="btn ghost sm" href="${link(`/c/${n}/print/games`)}">${om("1F5A8", "b")} Print games</a></div>
+      <div class="stage wrap"><div class="stage-in">
+        <div class="stage-h"><span class="ph-chip">${om("2795")} ${list.length} activities · about ${total} min</span><span class="g-chip">${esc(SK.groups[G].name)} · ${esc(SK.groups[G].ages)}</span></div>
+        <p class="small">Use them any time: early finishers, a short class, a mission that ends fast, or a review next class.</p>
+        <ul class="ex-idx">${list.map((a, i) => `<li><button class="chip" data-scroll="ex-${i}">${om((KINDS[a.kind] || KINDS.game)[0])}<span>${esc(a.title)}</span><small>${a.mins || ""} min</small></button></li>`).join("")}</ul>
+        <div class="acts">${list.map((a, i) => actHTML(a, m, {}, "ex-" + i)).join("")}</div>
+      </div></div></section>`;
+  }
+
+  /* Student bingo card (random every time the link opens) */
+  function viewBingo(n, id) {
+    const m = mission(n), w = m && (m.widgets || {})[id];
+    if (!w || w.type !== "bingo") return notFound();
+    renderSwitch(false);
+    document.body.classList.add("cardmode");
+    const md = moduleOf(m);
+    app.innerHTML = `<section class="scard" style="${modVars(md)};--cc:${md.color}">
+      <header class="sc-h"><span class="cn">Class ${pad(n)} · ${esc(m.title)}</span><h1>${esc(w.title || "Bingo")}</h1></header>
+      <div class="sc-b"><p class="b-text">Listen to your teacher. Click the word you hear. Three in a line? Say "Bingo!"</p>
+        <div class="w-bcard">${bingoGrid(w, true)}</div>
+        <p><button class="btn ghost sm" data-bingo-card>New card</button></p></div>
+      <footer class="sc-f">${om("1F3B1")} Every student has a different card.</footer></section>`;
+  }
+
+  /* Printable games and exercises (plan B without the portal) */
+  function viewPrintGames(n) {
+    const m = mission(n); if (!m) return notFound();
+    renderSwitch(true);
+    const md = moduleOf(m), g = G, P = { print: true };
+    const sec = (t, html) => html ? `<h2 class="pr-g">${t}</h2>${html}` : "";
+    const acts = arr => (arr || []).map(a => `<article class="pcard tpl">${actHTML(a, m, P)}</article>`).join("");
+    app.innerHTML = `<section class="wrap page printpage" style="${modVars(md)}">
+      <div class="noprint ptools"><a class="btn ghost sm" href="${link("/c/" + n)}">← Class ${pad(n)}</a><button class="btn" data-print>${om("1F5A8", "b")} Print or save as PDF</button>
+        <a class="btn ghost sm" href="${link(`/c/${n}/print`)}">Mission cards</a></div>
+      <h1 class="pr-title">Class ${pad(n)} · ${esc(m.title)} <small>${esc(SK.groups[g].name)} · games and exercises</small></h1>
+      ${sec("Warm-up", acts((m.warmup || {})[g]))}
+      ${sec("Language Focus", (m.focus || {})[g] ? `<article class="pcard tpl">${blocks(m.focus[g].blocks, m, P)}</article>` : "")}
+      ${sec("Practice", `<article class="pcard tpl">${blocks(m.practice[g].blocks, m, P)}</article>`)}
+      ${sec("Extra activities", acts((m.extras || {})[g]))}
+      ${sec("Exit ticket", (m.exit || {})[g] ? `<article class="pcard tpl">${blocks(m.exit[g].blocks, m, P)}</article>` : "")}
+    </section>`;
+  }
+
   function viewPrint(n, both) {
     const m = mission(n); if (!m) return notFound();
     renderSwitch(true);
@@ -372,7 +528,8 @@
     app.innerHTML = `<section class="wrap page printpage" style="${modVars(md)}">
       <div class="noprint ptools"><a class="btn ghost sm" href="${link("/c/" + n)}">← Class ${pad(n)}</a>
         <button class="btn" data-print>${om("1F5A8", "b")} Print or save as PDF</button>
-        <a class="btn ghost sm" href="${link(`/c/${n}/print${both ? "" : "/all"}`)}">${both ? "Only " + esc(SK.groups[G].name) : "Both groups"}</a></div>
+        <a class="btn ghost sm" href="${link(`/c/${n}/print${both ? "" : "/all"}`)}">${both ? "Only " + esc(SK.groups[G].name) : "Both groups"}</a>
+        <a class="btn ghost sm" href="${link(`/c/${n}/print/games`)}">Games and exercises</a></div>
       <h1 class="pr-title">Class ${pad(n)} · ${esc(m.title)} <small>${esc(md.name)} · ${esc(SK.program.name)}</small></h1>
       ${groups.map(g => `<h2 class="pr-g">${esc(SK.groups[g].name)} · ${esc(SK.groups[g].ages)} · ${esc(m.mission[g].title)}</h2>
         <div class="pr-cards">${m.mission[g].cards.map((id, i) => { const c = m.cards[g].find(x => x.id === id); return `<article class="pcard" style="--cc:${CARD_COLORS[i % CARD_COLORS.length]}"><header><span>Class ${pad(n)} · ${esc(m.title)}</span><b>${esc(c.role)}</b></header>${blocks(c.blocks, m, { print: true })}</article>`; }).join("")}</div>`).join("")}
@@ -385,9 +542,16 @@
     const m = mission(n); if (!m) return notFound();
     renderSwitch(false);
     const md = moduleOf(m), gd = m.guide, P = gd.phases;
-    const row = (p, a, b) => `<tr><td class="tm">${p.time}<small>${p.mins} min</small></td><td class="fz">${esc(p.es)}</td>${b === undefined ? `<td colspan="2">${esc(a)}</td>` : `<td>${esc(a)}</td><td>${esc(b)}</td>`}</tr>`;
+    const row = (p, a, b) => `<tr><td class="tm">${p.time}<small>${p.mins} min</small></td><td class="fz">${esc(p.es)}</td>${b === undefined || a === b ? `<td colspan="2">${esc(a)}</td>` : `<td>${esc(a)}</td><td>${esc(b)}</td>`}</tr>`;
     const ph = id => SK.phases.find(p => p.id === id);
     const cardsOf = g => m.mission[g].cards.map(id => (m.cards[g].find(c => c.id === id) || {}).role).join(", ");
+    const per = (v, g) => v == null ? "" : typeof v === "string" ? v : (v[g] || "");
+    const actsOf = arr => (arr || []).map(a => `«${a.title}» (${a.mins || "?"} min)`).join(", ");
+    const pActs = g => (m.practice[g].blocks || []).filter(b => b.t === "act");
+    const wu = g => [per(P.boarding, g), ((m.warmup || {})[g] || []).length ? `Warm-up: ${actsOf(m.warmup[g])}. ${per(P.warmup, g)}` : ""].filter(Boolean).join(" ");
+    const lf = g => [per(P.prepare, g), per(P.focus, g)].filter(Boolean).join(" ");
+    const pr = g => [per(P.practice, g), pActs(g).length ? `Actividades: ${actsOf(pActs(g))}.` : ""].filter(Boolean).join(" ");
+    const cl = g => [per(P.close, g), (m.exit || {})[g] ? "Exit ticket en pantalla: responden a coro o en el chat." : "", n % 3 === 0 ? `Sello del módulo «${md.stampEs}»: ${md.criterionEs}` : ""].filter(Boolean).join(" ");
     app.innerHTML = `<section class="wrap page guide" style="${modVars(md)}" lang="es">
       <div class="noprint ptools"><a class="btn ghost sm" href="${link("/c/" + n)}">← Volver a la clase</a><button class="btn" data-print>${om("1F5A8", "b")} Imprimir guía</button></div>
       <p class="kicker">Guía docente · Módulo ${md.n} ${esc(md.es)} · ${esc(SK.dates[n - 1])}</p>
@@ -395,12 +559,16 @@
       <div class="g-top"><p><b>Objetivo oral.</b> ${esc(m.goalEs)}</p><p><b>Inglés en uso.</b> ${m.language.map(esc).join(" / ")}</p>
       <p><b>Antes de clase.</b> ${esc(gd.prep)}</p></div>
       <table class="gtab"><thead><tr><th>Hora</th><th>Fase</th><th>Hasta 11 años (Explorers)</th><th>12 años o más (Voyagers)</th></tr></thead><tbody>
-        ${row(ph("boarding"), P.boarding)}${row(ph("explore"), P.explore)}${row(ph("prepare"), P.prepare)}
-        ${row(ph("practice"), P.practice.explorers, P.practice.voyagers)}
+        ${row(ph("boarding"), wu("explorers"), wu("voyagers"))}${row(ph("explore"), P.explore)}${row(ph("prepare"), lf("explorers"), lf("voyagers"))}
+        ${row(ph("practice"), pr("explorers"), pr("voyagers"))}
         ${row(ph("break"), "Descanso fuera de pantalla. Muestra el temporizador de 10 minutos.")}
         ${row(ph("mission"), `${m.mission.explorers.title}: ${P.mission.explorers} Tarjetas: ${cardsOf("explorers")}.`, `${m.mission.voyagers.title}: ${P.mission.voyagers} Tarjetas: ${cardsOf("voyagers")}.`)}
-        ${row(ph("share"), P.share)}${row(ph("close"), P.close + (n % 3 === 0 ? ` Sello del módulo «${md.stampEs}»: ${md.criterionEs}` : ""))}
+        ${row(ph("share"), per(P.share, "explorers"), per(P.share, "voyagers"))}${row(ph("close"), cl("explorers"), cl("voyagers"))}
       </tbody></table>
+      ${gd.focusEs ? `<div class="g-focus"><h3>${om("1F4DA", "h")} Language Focus: cómo explicarlo</h3>${(Array.isArray(gd.focusEs) ? gd.focusEs : [gd.focusEs]).map(p => `<p>${esc(p)}</p>`).join("")}</div>` : ""}
+      ${(m.extras || {}).explorers || (m.extras || {}).voyagers ? `<div class="g-extras"><h3>${om("2795", "h")} Actividades extra (banco de reserva)</h3>
+        <p class="small">Úsalas si la misión termina antes, si un grupo va más rápido o para repasar al inicio de la clase siguiente. ${esc(gd.extras || "")}</p>
+        <div class="g-cols two">${Object.keys(SK.groups).map(g => `<div><h4>${esc(SK.groups[g].name)}</h4><ul>${((m.extras || {})[g] || []).map(a => `<li><b>${esc(a.title)}</b> · ${a.mins || "?"} min · ${esc((KINDS[a.kind] || KINDS.game)[1])}${a.es ? ` — ${esc(a.es)}` : ""}</li>`).join("")}</ul></div>`).join("")}</div></div>` : ""}
       <div class="g-cols">
         <div><h3>Apoyos A1</h3><p>Imágenes, banco de palabras y frases incompletas en cada tarjeta. Tiempo breve para ensayar.</p><p class="words-es">${m.prepare.words.map(w => esc(w.w)).join(" · ")}</p></div>
         <div><h3>Extensión A2 (Level up)</h3><ul>${m.levelUp.map(l => `<li>${esc(l)}</li>`).join("")}</ul></div>
@@ -441,12 +609,14 @@
         <div><h3>${om("1F465", "h")} Dos grupos en paralelo</h3><p><b>Explorers (hasta 11):</b> rondas cortas, consignas de un paso, tarjetas visuales y turnos señalados. Pueden señalar primero y luego decir la frase.</p>
           <p><b>Voyagers (12+):</b> roles rotativos y problemas con restricciones. Deciden en equipo y dan el motivo. Elige tu grupo arriba a la derecha: el enlace de la clase y de las tarjetas lo recuerda.</p></div>
         <div><h3>${om("1F5A5", "h")} En la clase</h3><ol><li>Comparte la pestaña de la clase y avanza por las 8 fases con las flechas del teclado.</li><li>En <b>Mission</b>, copia el enlace de cada tarjeta y pégalo en el chat de Meet (o en el chat de cada subgrupo).</li><li>Abre la <b>Guía</b> de la clase en otra pestaña o en tu teléfono: está en español y se imprime.</li><li>Si no hay portal, usa <b>Print</b>: todas las tarjetas en PDF.</li></ol></div>
+        <div><h3>${om("1F3B2", "h")} Juegos en pantalla</h3><p>Tú compartes y haces clic; los niños responden en voz alta o por el chat. <b>Memory:</b> dicen dos casillas («A1 and C3!»). <b>Bingo:</b> pega el enlace en el chat y cada niño abre una tarjeta distinta; tú pulsas «Call a word». <b>Rueda</b>, <b>foto misteriosa</b> (zoom), <b>ordenar palabras</b>, <b>clasificar</b> y <b>quiz</b>.</p>
+          <p>Hay más actividades de las necesarias: si sobra tiempo, abre <b>Extras</b>. Todo se imprime en <b>Print → Games and exercises</b>.</p></div>
         <div><h3>${om("1F6C2", "h")} Pasaporte, sin ranking</h3><p>Cada estudiante imprime o dibuja su pasaporte. Marca el sello cuando muestra el logro del módulo en vivo. Los sellos premian acciones observables (preguntar, escuchar, explicar, llegar a un acuerdo), no la rapidez ni los aciertos. Si alguien falta, lo demuestra oralmente en otra clase.</p></div>
         <div><h3>${om("1F399", "h")} Turnos en Meet</h3><p>Roles de viajero, guía u observador: cambia quién habla primero en cada ronda. Sin subgrupos, haz turnos en la sala principal. Si falla el micrófono, permite señalar o escribir una palabra en el chat. No cortes por errores menores; al cierre retoma dos expresiones útiles.</p></div>
         <div><h3>${om("1F512", "h")} Privacidad</h3><p>Sin registro, perfiles, puntajes ni progreso guardado. No publiques nombres, fotos, grabaciones ni enlaces de Meet. El éxito se verifica en la conversación, no en el portal.</p></div>
       </div>
       <h3>Las 8 fases de cada clase (17:00–19:00)</h3>
-      <table class="gtab"><tbody>${SK.phases.map(p => `<tr><td class="tm">${p.time}<small>${p.mins} min</small></td><td class="fz">${esc(p.es)}</td><td>${esc({ boarding: "Saludo y pregunta de viaje para que todos entren al tema.", explore: "Foto o mapa real del lugar: observar, anticipar y comparar.", prepare: "Modelar pocas expresiones, probarlas y verificar la consigna.", practice: "Rondas breves en parejas o tríos. Cambiar los roles.", break: "Descanso fuera de pantalla.", mission: "Resolver el reto cooperativo con información repartida (tarjetas A/B).", share: "Mostrar lo creado, contestar una pregunta y probar una mejora.", close: "Reconocer lo logrado y marcar el avance en el pasaporte." }[p.id])}</td></tr>`).join("")}</tbody></table>
+      <table class="gtab"><tbody>${SK.phases.map(p => `<tr><td class="tm">${p.time}<small>${p.mins} min</small></td><td class="fz">${esc(p.es)}</td><td>${esc({ boarding: "Saludo, pregunta de viaje y un juego de warm-up para entrar en inglés.", explore: "Foto o mapa real del lugar: observar, anticipar y comparar.", prepare: "Language Focus: palabras y frases del día, cómo funciona la estructura (explicación breve con ejemplos), pronunciación y ejercicios rápidos.", practice: "Tres o cuatro juegos y ejercicios con el lenguaje del día. Si sobra tiempo: Extras.", break: "Descanso fuera de pantalla.", mission: "Resolver el reto cooperativo con información repartida (tarjetas A/B).", share: "Mostrar lo creado, contestar una pregunta y probar una mejora.", close: "Reconocer lo logrado, exit ticket rápido y marcar el avance en el pasaporte." }[p.id])}</td></tr>`).join("")}</tbody></table>
     </section>`;
   }
 
@@ -457,6 +627,8 @@
       <h1>Credits</h1>
       <h3>Photos · Wikimedia Commons</h3>
       <ul class="cred">${byFile.map(([f, c]) => `<li>${photo(f, c.title)}<div><b>${esc(c.title)}</b><br>${esc(c.author)} · ${c.licenseUrl ? `<a href="${esc(c.licenseUrl)}" target="_blank" rel="noopener">${esc(c.license)}</a>` : esc(c.license)} · <a href="${esc(c.source)}" target="_blank" rel="noopener">source</a></div></li>`).join("")}</ul>
+      ${Object.keys(SK.cutouts).length ? `<h3>Cut-out pictures · Wikimedia Commons (background removed)</h3>
+      <ul class="cred">${Object.values(SK.cutouts).map(c => `<li><span class="cutth"><img src="assets/cut/${esc(c.file)}" alt="" loading="lazy"></span><div><b>${esc(c.title)}</b><br>${esc(c.author)} · ${c.licenseUrl ? `<a href="${esc(c.licenseUrl)}" target="_blank" rel="noopener">${esc(c.license)}</a>` : esc(c.license)} · <a href="${esc(c.source)}" target="_blank" rel="noopener">source</a> · background removed</div></li>`).join("")}</ul>` : ""}
       <h3>Icons</h3><p>OpenMoji, the open-source emoji and icon project · <a href="https://openmoji.org/" target="_blank" rel="noopener">openmoji.org</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a> (<a href="assets/om/LICENSE.txt" target="_blank">license</a>)</p>
       <h3>Fonts</h3><p>Fredoka and Nunito · Google Fonts · SIL Open Font License</p>
       <p class="small">Around the World is an original program by TRONWELL for Summer Kids 2027. No personal data is collected.</p></section>`;
@@ -476,7 +648,10 @@
     else if (a === "c" && c === "p") viewMission(+b, d);
     else if (a === "c" && c === "card") viewCard(+b, d);
     else if (a === "c" && c === "cards") viewCards(+b);
+    else if (a === "c" && c === "print" && d === "games") viewPrintGames(+b);
     else if (a === "c" && c === "print") viewPrint(+b, d === "all");
+    else if (a === "c" && c === "extra") viewExtras(+b);
+    else if (a === "c" && c === "bingo") viewBingo(+b, d);
     else if (a === "c" && c === "guide") viewGuide(+b);
     else if (a === "passport") viewPassport();
     else if (a === "how") viewHow();
@@ -543,6 +718,97 @@
     // map: close / open street
     const sg = t.closest(".map-svg.closable .m-seg");
     if (sg) { sg.classList.toggle("closed"); return; }
+    // scroll to an activity (extras index)
+    const sc = t.closest("[data-scroll]"); if (sc) { const el = document.getElementById(sc.dataset.scroll); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+    // quiz
+    const qn = t.closest("[data-qz]");
+    if (qn) { const w = qn.closest(".w-quiz"), d = JSON.parse(w.dataset.w), i = Math.min(d.items.length - 1, Math.max(0, +w.dataset.i + +qn.dataset.qz)); w.dataset.i = i; w.innerHTML = quizBody(d, i); return; }
+    const qo = t.closest(".qz-o");
+    if (qo) {
+      const box = qo.closest(".qz-opts"); if (box.classList.contains("done")) return;
+      if (qo.dataset.k === qo.dataset.a) { qo.classList.add("ok"); box.classList.add("done"); speak(qo.textContent.trim()); toast("Yes! Well done."); }
+      else { qo.classList.add("no"); setTimeout(() => qo.classList.remove("no"), 600); }
+      return;
+    }
+    // order the words
+    const on = t.closest("[data-od]");
+    if (on) { const w = on.closest(".w-order"), d = JSON.parse(w.dataset.w), i = Math.min(d.items.length - 1, Math.max(0, +w.dataset.i + +on.dataset.od)); w.dataset.i = i; w.innerHTML = orderBody(d, i); return; }
+    const ow = t.closest(".od-w");
+    if (ow) { const w = ow.closest(".w-order"), line = $(".od-line", w), pool = $(".od-pool", w); (ow.parentElement === pool ? line : pool).appendChild(ow); line.classList.remove("ok", "no"); return; }
+    const oc = t.closest("[data-od-check], [data-od-show]");
+    if (oc) {
+      const w = oc.closest(".w-order"), line = $(".od-line", w), ans = line.dataset.ans;
+      if (oc.hasAttribute("data-od-show")) { line.innerHTML = ans.split(/\s+/).map(x => `<button class="od-w">${esc(x)}</button>`).join(""); $(".od-pool", w).innerHTML = ""; line.classList.add("ok"); speak(ans); return; }
+      const got = $$(".od-w", line).map(x => x.textContent).join(" ");
+      if (got === ans) { line.classList.add("ok"); speak(ans); toast("Perfect!"); } else { line.classList.add("no"); setTimeout(() => line.classList.remove("no"), 600); }
+      return;
+    }
+    // memory
+    const mc = t.closest(".mem-c");
+    if (mc) {
+      const w = mc.closest(".w-mem"); if (w._busy || mc.classList.contains("up") || mc.classList.contains("ok")) return;
+      mc.classList.add("up"); const up = $$(".mem-c.up", w);
+      if (up.length === 2) {
+        const [a, b] = up;
+        if (a.dataset.i === b.dataset.i && a.dataset.t !== b.dataset.t) { up.forEach(x => { x.classList.remove("up"); x.classList.add("ok"); }); speak(JSON.parse(w.dataset.w).pairs[+a.dataset.i].w); if (!$$(".mem-c:not(.ok)", w).length) toast("All pairs found!"); }
+        else { w._busy = true; setTimeout(() => { up.forEach(x => x.classList.remove("up")); w._busy = false; }, 1300); }
+      }
+      return;
+    }
+    if (t.closest("[data-mem-new]")) { const w = t.closest(".w-mem"); w.outerHTML = memoryHTML(JSON.parse(w.dataset.w)); return; }
+    // bingo caller
+    const bcall = t.closest("[data-bingo-call]");
+    if (bcall) {
+      const w = bcall.closest(".w-bingo"), d = JSON.parse(w.dataset.w); w._called = w._called || [];
+      const left = d.items.map((_, i) => i).filter(i => !w._called.includes(i));
+      if (!left.length) { toast("All words called!"); return; }
+      const i = left[Math.floor(Math.random() * left.length)], it = d.items[i]; w._called.push(i);
+      $(".bc-card", w).innerHTML = `${pic(it, "dpic")}<b>${esc(it.w)}</b>${spk(it.w)}`; speak(it.w);
+      $(".bc-called", w).innerHTML = w._called.map(k => `<span class="lchip">${esc(d.items[k].w)}</span>`).join("");
+      return;
+    }
+    if (t.closest("[data-bingo-new]")) { const w = t.closest(".w-bingo"); w._called = []; $(".bc-called", w).innerHTML = ""; $(".bc-card", w).innerHTML = `<span class="bc-empty">${om("1F3B1")}<b>New game</b></span>`; return; }
+    const bgc = t.closest(".w-bcard .bg-c");
+    if (bgc) {
+      bgc.classList.toggle("on"); const g = bgc.parentElement, cells = $$(".bg-c", g), n = Math.round(Math.sqrt(cells.length)), on = cells.map(c => c.classList.contains("on"));
+      const lines = []; for (let r = 0; r < n; r++) { lines.push([...Array(n)].map((_, c) => r * n + c)); lines.push([...Array(n)].map((_, c) => c * n + r)); }
+      lines.push([...Array(n)].map((_, k) => k * n + k), [...Array(n)].map((_, k) => k * n + (n - 1 - k)));
+      if (lines.some(l => l.every(k => on[k]))) { g.classList.add("win"); toast("BINGO! Say it in the Meet!"); } else g.classList.remove("win");
+      return;
+    }
+    if (t.closest("[data-bingo-card]")) { router(); return; }
+    // wheel
+    const sp = t.closest("[data-spin]");
+    if (sp) {
+      const w = sp.closest(".w-wheel"), d = JSON.parse(w.dataset.w), n = d.items.length, svg = $(".wh", w);
+      const i = Math.floor(Math.random() * n), base = (w._rot || 0) - ((w._rot || 0) % 360);
+      const target = base + 360 * 5 + (360 - (i + 0.5) * 360 / n);
+      w._rot = target; svg.style.transform = `rotate(${target}deg)`; sp.disabled = true;
+      setTimeout(() => { const it = d.items[i]; $(".wh-res", w).innerHTML = `${it.o ? om(it.o, "dpic") : ""}<b>${esc(it.w)}</b>${spk(it.w)}`; speak(it.w); sp.disabled = false; }, 3100);
+      return;
+    }
+    // mystery picture
+    const rn = t.closest("[data-rv]");
+    if (rn) { const w = rn.closest(".w-reveal"), d = JSON.parse(w.dataset.w), i = Math.min(d.items.length - 1, Math.max(0, +w.dataset.i + +rn.dataset.rv)); w.dataset.i = i; w.innerHTML = revealBody(d, i); return; }
+    const ro = t.closest("[data-rv-out], [data-rv-show]");
+    if (ro) {
+      const w = ro.closest(".w-reveal"), box = $(".rv-box", w), inn = $(".rv-in", w);
+      const z = ro.hasAttribute("data-rv-show") ? ZOOMS.length - 1 : Math.min(ZOOMS.length - 1, +box.dataset.z + 1);
+      box.dataset.z = z; inn.style.transform = `scale(${ZOOMS[z]})`;
+      if (ro.hasAttribute("data-rv-show")) { $(".rv-ans", w).hidden = false; speak($(".rv-ans b", w).textContent); }
+      return;
+    }
+    // sort into groups
+    const si = t.closest(".so-i");
+    if (si && !si.classList.contains("ok")) { const w = si.closest(".w-sort"); $$(".so-i", w).forEach(x => x.classList.toggle("sel", x === si && !x.classList.contains("sel"))); return; }
+    const sgp = t.closest(".so-g");
+    if (sgp) {
+      const w = sgp.closest(".w-sort"), sel = $(".so-i.sel", w); if (!sel) return;
+      if (sel.dataset.g === sgp.dataset.gi) { sel.classList.remove("sel"); sel.classList.add("ok"); $(".so-in", sgp).appendChild(sel); speak($("span", sel).textContent); if (!$$(".so-pool .so-i", w).length) toast("Great sorting!"); }
+      else { sel.classList.add("no"); setTimeout(() => sel.classList.remove("no"), 600); }
+      return;
+    }
+    if (t.closest("[data-so-new]")) { const w = t.closest(".w-sort"); w.outerHTML = sortHTML(JSON.parse(w.dataset.w)); return; }
   });
   function paintTimer(w, total) {
     const left = Math.max(0, w._left), fg = $(".fg", w);

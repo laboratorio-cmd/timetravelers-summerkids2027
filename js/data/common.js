@@ -5,6 +5,8 @@ window.SK = {
   photos: {},
   mission(m) { this.missions[m.n] = m; },
   photo(file, credit) { this.photos[file] = credit; },
+  cutouts: {},
+  cutout(code, file, credit) { this.cutouts[code] = Object.assign({ file }, credit); },
 
   program: {
     name: "Around the World",
@@ -22,9 +24,9 @@ window.SK = {
 
   /* The fixed 120-minute class in Google Meet */
   phases: [
-    { id: "boarding", name: "Boarding", es: "Embarque", time: "5:00", mins: 10, o: "1F6EB" },
+    { id: "boarding", name: "Warm-up", es: "Embarque · warm-up", time: "5:00", mins: 10, o: "1F6EB" },
     { id: "explore", name: "Explore", es: "Explorar", time: "5:10", mins: 15, o: "1F50D" },
-    { id: "prepare", name: "Get ready", es: "Preparar", time: "5:25", mins: 15, o: "1F5E3" },
+    { id: "prepare", name: "Language Focus", es: "Preparar · Language Focus", time: "5:25", mins: 15, o: "1F4DA" },
     { id: "practice", name: "Practice", es: "Ensayar", time: "5:40", mins: 20, o: "1F501" },
     { id: "break", name: "Break", es: "Pausa", time: "6:00", mins: 10, o: "2615" },
     { id: "mission", name: "Mission", es: "Jugar la misión", time: "6:10", mins: 30, o: "1F9ED" },

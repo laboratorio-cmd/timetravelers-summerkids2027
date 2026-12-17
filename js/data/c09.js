@@ -58,33 +58,208 @@ SK.mission({
     ],
   },
 
-  practice: {
+  /* Warm-up: games to start the class in English (Boarding phase) */
+  warmup: {
+    explorers: [
+      { title: "What's the Weather?", kind: "moving", mins: 5, how: "Listen to the weather. Do the action!", blocks: [
+        { t: "items", items: [
+          { w: "It's sunny! Put on your sunglasses.", o: "2600" }, { w: "It's raining! Open your umbrella.", o: "1F327" },
+          { w: "It's cold! Put on your jacket.", o: "1F976" }, { w: "It's windy! Hold your cap!", o: "1F32C" },
+          { w: "It's hot! Drink some water.", o: "1F975" }, { w: "It's dark! Turn on your flashlight.", o: "1F303" },
+        ] },
+        { t: "say", lines: ["It's sunny!", "It's raining!", "Brrr! It's cold!"] },
+      ] },
+      { title: "Mystery Bag", kind: "game", mins: 5, how: "What's in the bag? Look at the picture and guess.", blocks: [
+        { t: "widget", id: "gearReveal" },
+        { t: "say", lines: ["I think it's a…", "It's a flashlight!"] },
+      ] },
+      { title: "Backpack Chain", kind: "speaking", mins: 5, how: "Say the list and add one thing. Don't forget!", blocks: [
+        { t: "model", lines: [["A", "We're going to the desert. We need a cap."], ["B", "We need a cap and water."], ["C", "We need a cap, water and sunglasses."]] },
+        { t: "items", items: [
+          { w: "cap", o: "1F9E2" }, { w: "water bottle", o: "E0CC" }, { w: "sunglasses", o: "1F576" }, { w: "sunscreen", o: "1F9F4" },
+          { w: "scarf", o: "1F9E3" }, { w: "jacket", o: "1F9E5" }, { w: "flashlight", o: "1F526" }, { w: "boots", o: "1F97E" },
+        ] },
+        { t: "say", lines: ["We need a… and a…"] },
+      ] },
+    ],
+    voyagers: [
+      { title: "Mystery Bag", kind: "game", mins: 4, how: "What's in the bag? Guess, then say where we need it.", blocks: [
+        { t: "widget", id: "gearReveal" },
+        { t: "say", lines: ["I think it's a…", "We need it in the… because…"] },
+      ] },
+      { title: "Odd One Out", kind: "game", mins: 5, how: "Which one is different? Say why.", blocks: [
+        { t: "widget", id: "oddGear" },
+        { t: "say", lines: ["… is different because…", "We don't need… in the desert because…"] },
+      ] },
+      { title: "This or That?", kind: "speaking", mins: 5, how: "Spin the wheel. Choose one and give a reason.", blocks: [
+        { t: "widget", id: "choiceWheel" },
+        { t: "say", lines: ["I think… is better because…", "I'd like… because…"] },
+        { t: "ask", lines: ["Do you agree? Why?"] },
+      ] },
+    ],
+  },
+
+  /* Language Focus: words, phrases, how it works, pronunciation, quick checks (Get ready phase) */
+  focus: {
     explorers: { blocks: [
-      { t: "steps", items: [
-        "The teacher draws a weather card.",
-        "Partner A points to one thing and says: Let's take a…",
-        "Partner B says: Yes! We need… or No. We don't need…",
-        "New card. Swap roles.",
-      ] },
-      { t: "widget", id: "weather" },
-      { t: "items", items: [
-        { w: "water bottle", o: "E0CC" }, { w: "cap", o: "1F9E2" }, { w: "sunglasses", o: "1F576" },
-        { w: "sunscreen", o: "1F9F4" }, { w: "scarf", o: "1F9E3" }, { w: "jacket", o: "1F9E5" },
-        { w: "umbrella", o: "2602" }, { w: "flashlight", o: "1F526" }, { w: "boots", o: "1F97E" },
-      ] },
-      { t: "say", lines: ["Let's take…", "We need…", "We don't need…"] },
+      { t: "rule", title: "Let's take… / We need…", text: "Say an idea: Let's take… Then say yes or no.",
+        examples: ["**Let's take** a cap.", "Yes! **We need** a cap.", "**Let's take** an umbrella.", "No. **We don't need** an umbrella."],
+        es: "Let's take… = llevemos… (una idea para el grupo). We need… = necesitamos. We don't need… = no necesitamos. Después de Let's va la acción directa: Let's take (no: Let's to take)." },
+      { t: "rule", title: "Say why: because it's…", text: "Say the thing. Then say because + it's + the weather.",
+        examples: ["We need sunscreen **because it's** sunny.", "We need boots **because it's** rainy.", "We need a jacket **because it's** cold at night.", "We need water **because it's** very hot."],
+        es: "because = porque. Después va it's + el clima: because it's sunny (no: because is sunny)." },
+      { t: "pron", text: "Long words have a strong part. Say it louder!", words: ["um**brel**la", "**sun**glasses", "**sun**screen", "**flash**light", "**cam**era", "**jack**et", "**wa**ter bottle"] },
+      { t: "widget", id: "checkE" },
+      { t: "widget", id: "orderE" },
     ] },
     voyagers: { blocks: [
-      { t: "steps", items: [
-        "Work in pairs. The teacher draws a weather card.",
-        "Choose three things for this weather.",
-        "Say why: I think we need… because…",
-        "New card! Change one thing and say why.",
-      ] },
-      { t: "widget", id: "weather" },
-      { t: "say", lines: ["I think we need… because…", "We don't need… because…"] },
-      { t: "widget", id: "timer3" },
+      { t: "rule", title: "need / don't need", text: "need + a thing. need to + an action.",
+        examples: ["We **need** a flashlight.", "We **don't need** sandals.", "**Do we need** a map? Yes, we **do**.", "We **need to** carry a lot of water."],
+        es: "need + cosa (We need a map). need to + verbo (We need to carry water). Pregunta: Do we need…? Respuesta corta: Yes, we do / No, we don't. Nunca «We need take»." },
+      { t: "rule", title: "Ideas for the team: Let's…", text: "Let's + action = an idea. Let's not + action = a no idea.",
+        examples: ["**Let's take** the boots.", "**Let's not take** the swimsuit.", "**Let's** sleep in the hut.", "Good idea! / **I don't think so.**"],
+        es: "Let's + verbo = propuesta para el grupo (hagamos…). Let's not + verbo = no hagamos. Para no estar de acuerdo con amabilidad: I don't think so." },
+      { t: "rule", title: "Reasons: because and so", text: "because + the reason. so + the result.",
+        examples: ["**I think** we need gloves **because** it's very cold.", "It's very cold, **so** we need gloves.", "**I don't think** we need an umbrella. It's dry.", "Sandals are bad here **because** the ground is wet."],
+        es: "because da la razón; so da la consecuencia (por eso). «I don't think we need…» suena más natural que «I think we don't need…»." },
+      { t: "pron", text: "Stress the important words. Say don't and not strongly!", words: ["We **need** a **cap**.", "We **don't** need an um**brel**la.", "I **think** we need **gloves**.", "Let's **not** take the **swim**suit."] },
+      { t: "widget", id: "checkV" },
+      { t: "widget", id: "orderV" },
     ] },
+  },
+
+  practice: {
+    explorers: { blocks: [
+      { t: "act", title: "Weather Pack", kind: "speaking", mins: 7, how: "Look at the weather card. Choose things with your partner.", blocks: [
+        { t: "steps", items: [
+          "The teacher draws a weather card.",
+          "Partner A points to one thing and says: Let's take a…",
+          "Partner B says: Yes! We need… or No. We don't need…",
+          "New card. Swap roles.",
+        ] },
+        { t: "widget", id: "weather" },
+        { t: "items", items: [
+          { w: "water bottle", o: "E0CC" }, { w: "cap", o: "1F9E2" }, { w: "sunglasses", o: "1F576" },
+          { w: "sunscreen", o: "1F9F4" }, { w: "scarf", o: "1F9E3" }, { w: "jacket", o: "1F9E5" },
+          { w: "umbrella", o: "2602" }, { w: "flashlight", o: "1F526" }, { w: "boots", o: "1F97E" },
+        ] },
+        { t: "say", lines: ["Let's take…", "We need…", "We don't need…"] },
+        { t: "widget", id: "timer3" },
+      ] },
+      { t: "act", title: "Desert or Mountain?", kind: "game", mins: 6, how: "Click a picture. Is it for the desert or the mountain?", blocks: [
+        { t: "widget", id: "placeSort" },
+        { t: "say", lines: ["We need gloves on the mountain.", "We need sunscreen in the desert."] },
+      ] },
+      { t: "act", title: "Backpack Memory", kind: "game", mins: 6, how: "Say two cards, like A1 and C2. Find the thing and its name!", blocks: [
+        { t: "widget", id: "gearMemory" },
+        { t: "say", lines: ["A1 and B4, please!", "A flashlight! Let's take it!"] },
+      ] },
+      { t: "act", title: "Gear Bingo", kind: "listening", mins: 8, how: "Open your bingo card. Listen and click the thing.", blocks: [
+        { t: "widget", id: "bingo" },
+        { t: "say", lines: ["Bingo! We need a cap, boots and a map."] },
+      ] },
+    ] },
+    voyagers: { blocks: [
+      { t: "act", title: "Weather Change", kind: "speaking", mins: 7, how: "Choose three things for the weather. Then the weather changes!", blocks: [
+        { t: "steps", items: [
+          "Work in pairs. The teacher draws a weather card.",
+          "Choose three things for this weather.",
+          "Say why: I think we need… because…",
+          "New card! Change one thing and say why.",
+        ] },
+        { t: "widget", id: "weather" },
+        { t: "say", lines: ["I think we need… because…", "We don't need… because…"] },
+        { t: "widget", id: "timer3" },
+      ] },
+      { t: "act", title: "Agree or Disagree?", kind: "speaking", mins: 6, how: "Spin the wheel. A suggests it. B agrees or disagrees with a reason.", blocks: [
+        { t: "widget", id: "agreeWheel" },
+        { t: "model", lines: [["A", "Let's take sandals for Mount Kenya."], ["B", "I don't think so. The ground is wet and rocky."]] },
+        { t: "say", lines: ["Let's take…", "I agree because…", "I don't think so because…"] },
+      ] },
+      { t: "act", title: "Best Choice", kind: "reading", mins: 6, how: "Read the problem. Choose the best thing. Say why.", blocks: [
+        { t: "widget", id: "bestQuiz" },
+        { t: "say", lines: ["I think we need… because…"] },
+      ] },
+      { t: "act", title: "Gear Bingo", kind: "listening", mins: 7, how: "Listen and click the thing. Then say when we need it.", blocks: [
+        { t: "widget", id: "bingo" },
+        { t: "say", lines: ["Bingo!", "We need gloves on the mountain because it's very cold."] },
+      ] },
+    ] },
+  },
+
+  /* Extra activities bank: more than the class needs, on purpose */
+  extras: {
+    explorers: [
+      { title: "Draw and Guess", kind: "drawing", mins: 8, how: "Draw one thing slowly. The class guesses. Then say why we need it.", es: "Un niño dibuja un objeto en papel frente a la cámara; los demás adivinan con «Is it a…?». Quien dibuja termina con «We need it because…».", blocks: [
+        { t: "draw", label: "Draw one thing for the trip." },
+        { t: "ask", lines: ["Is it a…?"] },
+        { t: "say", lines: ["Yes! It's a flashlight.", "We need it because it's dark at night."] },
+      ] },
+      { title: "Find It at Home!", kind: "moving", mins: 6, how: "Find something at home. Show it to the camera!", es: "Búsqueda rápida en casa (30 segundos): traen un objeto real y lo presentan. Que vuelvan a sentarse antes de la siguiente orden.", blocks: [
+        { t: "items", items: [
+          { w: "Find something for the sun!", o: "2600" }, { w: "Find something for the rain!", o: "1F327" },
+          { w: "Find something for the cold!", o: "1F976" }, { w: "Find something for the night!", o: "1F303" },
+        ] },
+        { t: "say", lines: ["This is my cap.", "We need it because it's sunny!"] },
+      ] },
+      { title: "Listen and Pack", kind: "listening", mins: 6, how: "Click Listen. Which thing do we need?", es: "Comprensión auditiva: escuchan el clima y eligen el objeto.", blocks: [
+        { t: "widget", id: "listenE" },
+      ] },
+      { title: "What Do We Need?", kind: "game", mins: 6, how: "Click the weather. Then click what we need.", es: "Relacionan cada clima con el objeto y lo dicen en voz alta.", blocks: [
+        { t: "widget", id: "weatherMatch" },
+        { t: "say", lines: ["It's raining. We need an umbrella."] },
+      ] },
+      { title: "Silly or Smart?", kind: "reading", mins: 5, how: "Read the idea. Is it silly or smart?", es: "Ideas absurdas para reírse; si es silly, corrigen con «We don't need…».", blocks: [
+        { t: "widget", id: "sillyQuiz" },
+        { t: "say", lines: ["Silly! We don't need a swimsuit.", "Smart! We need a flashlight."] },
+      ] },
+      { title: "Camp Spy", kind: "game", mins: 6, how: "Listen. Find the thing at the camp. Say its symbol!", es: "Di qué se necesita («It's dark. We need…»); buscan el objeto en la foto del campamento y dicen su símbolo.", blocks: [
+        { t: "widget", id: "campScene" },
+        { t: "steps", items: ["The teacher says: It's dark. We need…", "Find the thing in the picture.", "Say the thing and its symbol."] },
+        { t: "say", lines: ["The flashlight! It's the star!"] },
+      ] },
+      { title: "Packing Chant", kind: "speaking", mins: 5, how: "Clap and say the chant. Then change the weather!", es: "Canto con palmas; los niños cambian el clima y el objeto.", blocks: [
+        { t: "say", lines: ["Sunny, sunny, what do we need?", "Sunglasses, sunglasses, that's what we need!", "Rainy, rainy, what do we need?", "An umbrella, an umbrella, that's what we need!"] },
+      ] },
+    ],
+    voyagers: [
+      { title: "Trip Blog", kind: "writing", mins: 8, how: "Write a short travel post from your route. Read it to the class.", es: "Escriben 4–5 líneas como si publicaran desde la ruta y las leen en voz alta. No se publica nada.", blocks: [
+        { t: "form", title: "Our trip blog", fields: ["Day 1: We're in the…", "The weather is…", "We need… because…", "We don't need…", "Tomorrow, we're going to…"] },
+        { t: "say", lines: ["Hi from the desert! It's very hot today.", "We need… because…"] },
+      ] },
+      { title: "What If…?", kind: "speaking", mins: 8, how: "Draw a problem card. Your team finds a solution.", es: "Situaciones problema: proponen soluciones con Let's / We need to + because. Acepta ideas creativas si dan una razón.", blocks: [
+        { t: "widget", id: "problemCards" },
+        { t: "say", lines: ["Let's…", "We need to… because…", "I don't think so. Let's… instead."] },
+      ] },
+      { title: "The Most Useful Thing", kind: "speaking", mins: 8, how: "Choose the most useful thing for a route. Defend it!", es: "Mini debate: cada uno defiende un objeto con dos razones; la clase vota con el pulgar. «The most useful» se enseña como bloque.", blocks: [
+        { t: "steps", items: ["Choose a route: the desert or Mount Kenya.", "Choose the most useful thing.", "Give two reasons.", "The class votes: thumbs up!"] },
+        { t: "items", items: [
+          { w: "water bottle", o: "E0CC" }, { w: "warm jacket", o: "1F9E5" }, { w: "flashlight", o: "1F526" },
+          { w: "boots", o: "1F97E" }, { w: "map", o: "1F5FA" }, { w: "scarf", o: "1F9E3" },
+        ] },
+        { t: "say", lines: ["I think the… is the most useful because…", "Without a…, we can't…"] },
+      ] },
+      { title: "Weather Memory", kind: "game", mins: 6, how: "Find the weather and its word. Then say what we need.", es: "Al encontrar un par, dicen qué necesitan con ese clima.", blocks: [
+        { t: "widget", id: "weatherMemory" },
+        { t: "say", lines: ["A2 and C1! Foggy.", "It's foggy, so we need a map."] },
+      ] },
+      { title: "Error Hunt", kind: "reading", mins: 6, how: "Which sentence is correct?", es: "Corrección de los errores típicos de la clase (need + to, because it's, Let's sin to).", blocks: [
+        { t: "widget", id: "errorQuiz" },
+      ] },
+      { title: "Weather Report", kind: "listening", mins: 6, how: "Listen to the weather report. Answer the question.", es: "Escuchan un parte del tiempo y deciden qué llevar. Puedes pedir que lo repitan con «Can you repeat that, please?».", blocks: [
+        { t: "widget", id: "reportQuiz" },
+      ] },
+      { title: "Pack in 60 Seconds", kind: "game", mins: 5, how: "Your team says five things in one minute. No repeats!", es: "Juego rápido por equipos: la profe dice una ruta y cada equipo nombra cinco objetos con «We need…».", blocks: [
+        { t: "widget", id: "timer1" },
+        { t: "steps", items: ["The teacher says a route.", "Your team says five things in one minute.", "Use: We need… / Let's take…", "No repeats!"] },
+      ] },
+    ],
+  },
+
+  /* Exit ticket (Passport phase) */
+  exit: {
+    explorers: { blocks: [{ t: "widget", id: "exitE" }] },
+    voyagers: { blocks: [{ t: "widget", id: "exitV" }] },
   },
 
   mission: {
@@ -275,17 +450,183 @@ SK.mission({
       { w: "It's foggy.", o: "1F32B" },
       { w: "It's sunny but cold.", o: "1F324" },
     ] },
+    timer1: { type: "timer", minutes: 1 },
+
+    /* Warm-up */
+    gearReveal: { type: "reveal", title: "Mystery bag", items: [
+      { w: "a water bottle", o: "E0CC" }, { w: "a cap", o: "1F9E2" }, { w: "sunglasses", o: "1F576" },
+      { w: "an umbrella", o: "2602" }, { w: "a flashlight", o: "1F526" }, { w: "boots", o: "1F97E" },
+      { w: "a camera", o: "1F4F7" }, { w: "gloves", o: "1F9E4" }, { w: "a map", o: "1F5FA" },
+    ] },
+    oddGear: { type: "quiz", title: "Odd one out", items: [
+      { q: "Which one is NOT for the sun?", options: ["sunglasses", "cap", "sunscreen", "gloves"], a: 3 },
+      { q: "Which one is NOT for the cold?", options: ["scarf", "gloves", "warm jacket", "sandals"], a: 3 },
+      { q: "Which one is NOT weather?", options: ["windy", "rainy", "foggy", "boots"], a: 3 },
+      { q: "Which one do we NOT need in the dry desert?", options: ["water bottle", "sunscreen", "umbrella", "cap"], a: 2 },
+      { q: "Which one is NOT a place?", options: ["desert", "mountain", "savanna", "flashlight"], a: 3 },
+    ] },
+    choiceWheel: { type: "wheel", title: "This or that?", items: [
+      { w: "Desert or mountain?", o: "1F3DC" }, { w: "Camel or jeep?", o: "1F42A" },
+      { w: "Tent or mountain hut?", o: "26FA" }, { w: "Hot day or cold night?", o: "2600" },
+      { w: "Sunrise or stars?", o: "1F305" }, { w: "Snow or sand?", o: "2744" },
+      { w: "Camera or map?", o: "1F4F7" }, { w: "Walk six hours or ride three?", o: "1F6B6" },
+    ] },
+
+    /* Language Focus checks */
+    checkE: { type: "quiz", title: "Quick check", items: [
+      { o: "2600", q: "It's sunny. Let's take…", options: [{ w: "sunglasses", o: "1F576" }, { w: "gloves", o: "1F9E4" }, { w: "an umbrella", o: "2602" }], a: 0 },
+      { o: "1F327", q: "It's raining. We need…", options: [{ w: "a swimsuit", o: "1FA71" }, { w: "an umbrella", o: "2602" }, { w: "sunglasses", o: "1F576" }], a: 1 },
+      { o: "1F976", q: "It's very cold. We need…", options: [{ w: "sandals", o: "1FA74" }, { w: "a cap", o: "1F9E2" }, { w: "a warm jacket", o: "1F9E5" }], a: 2 },
+      { o: "1F3DC", q: "The desert is very dry. Do we need an umbrella?", options: ["No. We don't need an umbrella.", "Yes. We need an umbrella."], a: 0 },
+      { q: "Choose the right one.", options: ["Let's to take a flashlight.", "Let's take a flashlight.", "Let's taking a flashlight."], a: 1 },
+    ] },
+    orderE: { type: "order", title: "Make the sentence", items: [
+      "Let's take a cap.",
+      "We need a warm jacket.",
+      "We don't need an umbrella.",
+      "We need water because it's hot.",
+      "Let's take a flashlight for the tent.",
+    ] },
+    checkV: { type: "quiz", title: "Quick check", items: [
+      { q: "It's very dry. ___ an umbrella.", options: ["We don't need", "We need", "We aren't need"], a: 0 },
+      { q: "I think we need a scarf ___ it's windy.", options: ["because", "so", "but"], a: 0 },
+      { q: "It's cold at night, ___ let's take a jacket.", options: ["so", "because", "or"], a: 0 },
+      { q: "Choose the right one.", options: ["We need take a map.", "We need a map.", "We need to a map."], a: 1 },
+      { q: "A: Let's take sandals to the mountain! B: …", options: ["I don't think so. It's wet and rocky.", "Yes, because it's wet and rocky.", "I don't think. It's rocky."], a: 0 },
+    ] },
+    orderV: { type: "order", title: "Make the sentence", items: [
+      "I think we need boots because it's muddy.",
+      "We don't need sandals on the mountain.",
+      "It's windy, so let's take a scarf.",
+      "Do we need a flashlight in the tent?",
+      "Let's not take the swimsuit to the desert.",
+    ] },
+
+    /* Practice */
+    placeSort: { type: "sort", groups: [{ w: "the desert", o: "1F3DC" }, { w: "the mountain", o: "1F3D4" }], items: [
+      { w: "sunscreen", o: "1F9F4", g: 0 }, { w: "cap", o: "1F9E2", g: 0 }, { w: "sandals", o: "1FA74", g: 0 },
+      { w: "camel ride", o: "1F42A", g: 0 }, { w: "tent on the sand", o: "26FA", g: 0 },
+      { w: "gloves", o: "1F9E4", g: 1 }, { w: "boots", o: "1F97E", g: 1 }, { w: "umbrella", o: "2602", g: 1 },
+      { w: "snow", o: "2744", g: 1 }, { w: "mountain hut", o: "1F6D6", g: 1 },
+    ] },
+    gearMemory: { type: "memory", pairs: [
+      { w: "water bottle", o: "E0CC" }, { w: "cap", o: "1F9E2" }, { w: "sunglasses", o: "1F576" }, { w: "sunscreen", o: "1F9F4" },
+      { w: "scarf", o: "1F9E3" }, { w: "jacket", o: "1F9E5" }, { w: "umbrella", o: "2602" }, { w: "flashlight", o: "1F526" },
+    ] },
+    bingo: { type: "bingo", title: "Gear Bingo", items: [
+      { w: "water bottle", o: "E0CC" }, { w: "cap", o: "1F9E2" }, { w: "sunglasses", o: "1F576" },
+      { w: "sunscreen", o: "1F9F4" }, { w: "scarf", o: "1F9E3" }, { w: "warm jacket", o: "1F9E5" },
+      { w: "umbrella", o: "2602" }, { w: "flashlight", o: "1F526" }, { w: "boots", o: "1F97E" },
+      { w: "sandals", o: "1FA74" }, { w: "camera", o: "1F4F7" }, { w: "sandwiches", o: "1F96A" },
+      { w: "map", o: "1F5FA" }, { w: "gloves", o: "1F9E4" }, { w: "swimsuit", o: "1FA71" },
+    ] },
+    agreeWheel: { type: "wheel", title: "Do we need it?", items: [
+      { w: "Sandals for Mount Kenya", o: "1FA74" }, { w: "An umbrella for the desert", o: "2602" },
+      { w: "Gloves for the desert night", o: "1F9E4" }, { w: "A flashlight for the tent", o: "1F526" },
+      { w: "A swimsuit for the safari", o: "1FA71" }, { w: "Sunscreen for the snow", o: "1F9F4" },
+      { w: "A camera for the safari", o: "1F4F7" }, { w: "A scarf for the windy desert", o: "1F9E3" },
+    ] },
+    bestQuiz: { type: "quiz", title: "Best choice", items: [
+      { o: "1F976", q: "Night 1 in the desert: it's cold. Take one more thing.", options: ["a warm jacket", "a swimsuit", "sunglasses"], a: 0 },
+      { o: "1F32B", q: "Day 2 on Mount Kenya: snow and fog. What's the most important?", options: ["sandals", "gloves", "a cap"], a: 1 },
+      { o: "1F699", q: "Day 3: a hot safari. The animals are far away.", options: ["a camera", "an umbrella", "gloves"], a: 0 },
+      { o: "1F327", q: "Day 1 on the mountain: rain in the afternoon.", options: ["sunscreen", "an umbrella", "a swimsuit"], a: 1 },
+      { o: "26FA", q: "There are no lights in the camp at night.", options: ["a map", "sunglasses", "a flashlight"], a: 2 },
+      { o: "1F3DC", q: "There are no stores in the desert.", options: ["a big water bottle", "a camera", "a scarf"], a: 0 },
+    ] },
+
+    /* Extras */
+    listenE: { type: "quiz", title: "Listen and pack", items: [
+      { say: "It's raining. Let's take an umbrella.", options: [{ w: "umbrella", o: "2602" }, { w: "cap", o: "1F9E2" }, { w: "sandals", o: "1FA74" }], a: 0 },
+      { say: "It's very sunny. We need sunglasses.", options: [{ w: "gloves", o: "1F9E4" }, { w: "sunglasses", o: "1F576" }, { w: "scarf", o: "1F9E3" }], a: 1 },
+      { say: "It's cold at night. We need a warm jacket.", options: [{ w: "swimsuit", o: "1FA71" }, { w: "sandals", o: "1FA74" }, { w: "jacket", o: "1F9E5" }], a: 2 },
+      { say: "It's dark in the tent. Let's take a flashlight.", options: [{ w: "flashlight", o: "1F526" }, { w: "camera", o: "1F4F7" }, { w: "map", o: "1F5FA" }], a: 0 },
+      { say: "We're going to walk on rocks. We need boots.", options: [{ w: "sandals", o: "1FA74" }, { w: "boots", o: "1F97E" }, { w: "swimsuit", o: "1FA71" }], a: 1 },
+    ] },
+    weatherMatch: { type: "match", pairs: [
+      { o: "2600", w: "We need sunglasses." },
+      { o: "1F327", w: "We need an umbrella." },
+      { o: "1F976", w: "We need a warm jacket." },
+      { o: "1F303", w: "We need a flashlight." },
+      { o: "1F32C", w: "We need a scarf." },
+      { o: "2744", w: "We need gloves." },
+    ] },
+    sillyQuiz: { type: "quiz", title: "Silly or smart?", items: [
+      { o: "2744", q: "It's snowing. Let's take a swimsuit!", options: ["Silly!", "Smart!"], a: 0 },
+      { o: "2600", q: "It's sunny. Let's take sunglasses!", options: ["Silly!", "Smart!"], a: 1 },
+      { o: "1F303", q: "It's dark. Let's take a flashlight!", options: ["Silly!", "Smart!"], a: 1 },
+      { o: "1F3DC", q: "We're in the dry desert. Let's take an umbrella!", options: ["Silly!", "Smart!"], a: 0 },
+      { o: "1F975", q: "It's very hot. Let's take gloves!", options: ["Silly!", "Smart!"], a: 0 },
+      { o: "26F0", q: "We're walking on rocks. Let's take boots!", options: ["Silly!", "Smart!"], a: 1 },
+    ] },
+    campScene: { type: "scene", bg: "c09-camp.jpg", items: [
+      { o: "1F526", x: 12, y: 80, s: 14, sym: "★" },
+      { o: "E0CC", x: 30, y: 78, s: 9, sym: "●" },
+      { o: "1F9E2", x: 50, y: 80, s: 14, sym: "▲" },
+      { o: "1F576", x: 69, y: 81, s: 14, sym: "■" },
+      { o: "1F97E", x: 87, y: 80, s: 14, sym: "◆" },
+    ] },
+
+    /* Extras: Voyagers */
+    problemCards: { type: "draw", label: "Problem card", cards: [
+      { w: "Your water bottle is empty!", o: "E0CC" },
+      { w: "The camel is tired!", o: "1F42A" },
+      { w: "There's a big storm this afternoon!", o: "26C8" },
+      { w: "Your boots are wet!", o: "1F97E" },
+      { w: "It's dark and the camp is far!", o: "1F303" },
+      { w: "Your friend is very cold!", o: "1F976" },
+      { w: "It's foggy. We can't see the path!", o: "1F32B" },
+      { w: "There's a lot of sun on the snow!", o: "1F3D4" },
+    ] },
+    weatherMemory: { type: "memory", pairs: [
+      { w: "sunny", o: "2600" }, { w: "rainy", o: "1F327" }, { w: "windy", o: "1F32C" }, { w: "foggy", o: "1F32B" },
+      { w: "snowy", o: "1F328" }, { w: "stormy", o: "26C8" }, { w: "cloudy", o: "2601" }, { w: "hot", o: "1F975" },
+    ] },
+    errorQuiz: { type: "quiz", title: "Error hunt", items: [
+      { q: "Which sentence is correct?", options: ["We need take a cap.", "We need a cap.", "We need to a cap."], a: 1 },
+      { q: "Which sentence is correct?", options: ["We don't need nothing.", "We not need anything.", "We don't need anything."], a: 2 },
+      { q: "We need a cap…", options: ["because is sunny.", "because it's sunny.", "because it sunny."], a: 1 },
+      { q: "Which sentence is correct?", options: ["Let's to take boots.", "Let's take boots.", "Let's taking boots."], a: 1 },
+      { q: "It's raining. We need…", options: ["a umbrella.", "an umbrella."], a: 1 },
+    ] },
+    reportQuiz: { type: "quiz", title: "Weather report", items: [
+      { say: "Good morning! Today in the desert it's very hot, but tonight it's cold.", q: "What do we need tonight?", options: ["a warm jacket", "a swimsuit", "sandals"], a: 0 },
+      { say: "On Mount Kenya, it's sunny in the morning. It rains in the afternoon.", q: "When do we need an umbrella?", options: ["in the morning", "in the afternoon", "at night"], a: 1 },
+      { say: "It's very windy in the desert today. There's sand in the air.", q: "What do we need?", options: ["gloves", "an umbrella", "a scarf"], a: 2 },
+      { say: "Tomorrow, there's snow and fog at the top of the mountain.", q: "What's the weather at the top?", options: ["snow and fog", "hot and sunny", "rain and wind"], a: 0 },
+      { say: "The savanna is hot today. The animals are far away.", q: "What can we take?", options: ["gloves and a scarf", "a camera and a cap", "an umbrella and boots"], a: 1 },
+    ] },
+
+    /* Exit tickets */
+    exitE: { type: "quiz", title: "Exit ticket", items: [
+      { o: "2600", q: "It's sunny. Let's take…", options: [{ w: "sunglasses", o: "1F576" }, { w: "an umbrella", o: "2602" }, { w: "gloves", o: "1F9E4" }], a: 0 },
+      { o: "1F976", q: "It's cold at night. We need a…", options: ["warm jacket.", "swimsuit.", "pair of sandals."], a: 0 },
+      { q: "We need water ___ it's very hot.", options: ["because", "and", "but"], a: 0 },
+    ] },
+    exitV: { type: "quiz", title: "Exit ticket", items: [
+      { q: "I ___ we need gloves because it's cold.", options: ["think", "thinks", "thinking"], a: 0 },
+      { q: "It's very dry. We ___ an umbrella.", options: ["don't need", "need", "aren't need"], a: 0 },
+      { q: "It's windy, ___ let's take a scarf.", options: ["so", "because", "but"], a: 0 },
+    ] },
   },
 
   guide: {
     prep: "Pide a cada niño una hoja para dibujar una mochila con cinco espacios (o imprime la página «My backpack»). Ten en el chat los enlaces de las tarjetas. Decide de antemano qué tríos de voyagers harán la ruta 1 (desierto) y cuáles la ruta 2 (montaña y sabana).",
     phases: {
       boarding: "Pregunta «The desert or the mountain?». Pide que levanten la mano o digan una palabra; devuélvela en frase completa: «You'd like to go to the desert!».",
+      warmup: {
+        explorers: "What's the Weather?: di el clima y todos hacen el gesto frente a la cámara (ponerse lentes, abrir el paraguas, tiritar). Mystery Bag: amplía la imagen y adivinan con «I think it's a…». Backpack Chain: cada niño repite la lista y agrega un objeto; ayuda señalando los dibujos.",
+        voyagers: "Mystery Bag con una razón («We need it in the desert because…»). Odd One Out: eligen el distinto y explican con because. This or That?: gira la ruleta y pide dos o tres opiniones; anima a que otro diga «I agree / I don't think so».",
+      },
+      focus: {
+        explorers: "Máximo 4 minutos: «Let's take…» con un gesto de meter algo en la mochila, y «Yes! We need… / No. We don't need…» con pulgar arriba o abajo. Luego «because it's…» con las tarjetas de clima. Repitan a coro las palabras largas marcando la sílaba fuerte. Haz los dos ejercicios juntos.",
+        voyagers: "Tres reglas cortas: need + cosa / need to + verbo, Let's / Let's not para proponer, y because / so para razonar. Muestra el error típico «We need take a cap» y que lo corrijan. Practiquen el acento en don't y not. Ejercicios en voz alta.",
+      },
       explore: "Comparte las dos rutas. Recorre cada parada: «Is it hot or cold? Day or night?». Compara las rutas y pregunta cuál prefieren y por qué. Remarca que en el desierto hace calor de día y frío de noche.",
       prepare: "Modela el diálogo con el audio. Practica el banco de palabras con gestos (ponerse una gorra, abrir un paraguas). Insiste en «We don't need…» como respuesta negativa y en «because». Haz las preguntas de control.",
       practice: {
-        explorers: "Saca una tarjeta de clima en pantalla. Por turnos, un niño señala un objeto y dice «Let's take a…»; el otro responde «Yes! We need…» o «No. We don't need…». Nueva tarjeta en cada ronda.",
-        voyagers: "Saca una tarjeta de clima. En parejas eligen tres objetos y explican con «because». Saca otra tarjeta: cambian un objeto y explican el cambio.",
+        explorers: "Weather Pack: saca una tarjeta de clima en pantalla. Por turnos, un niño señala un objeto y dice «Let's take a…»; el otro responde «Yes! We need…» o «No. We don't need…». Nueva tarjeta en cada ronda. Después, Desert or Mountain? y Backpack Memory en la pantalla compartida (los niños dicen y tú haces clic) y Gear Bingo con el enlace en el chat.",
+        voyagers: "Weather Change: saca una tarjeta de clima. En parejas eligen tres objetos y explican con «because». Saca otra tarjeta: cambian un objeto y explican el cambio. Después, Agree or Disagree? (A propone, B acepta o rechaza con razón), Best Choice en voz alta y Gear Bingo diciendo cuándo se necesita cada objeto.",
       },
       mission: {
         explorers: "Parejas: guía y mochilero. El guía abre su ruta (A desierto, B montaña, C sabana) y responde; el mochilero pregunta por el clima y el plan, y propone objetos de la lista «Gear». Eligen cinco y cada uno explica uno. Luego cambian de rol con otra ruta.",
@@ -302,6 +643,13 @@ SK.mission({
       "«An umbrella» y «a jacket»: an antes de sonido vocal.",
     ],
     noPortal: "Muestra las dos rutas en una diapositiva y la lista de equipo en otra. Envía por chat privado la ruta a cada guía. Para el clima, escribe cinco tarjetas en papel y saca una al azar frente a la cámara.",
+    focusEs: [
+      "Explorers: «Let's take…» (llevemos) es una propuesta y «We need… / We don't need…» la respuesta. Se enseñan como bloques fijos, sin hablar de gramática. La razón va con «because it's + clima»: because it's sunny, because it's cold.",
+      "Voyagers: need va seguido de una cosa (We need a map) o de to + verbo (We need to carry water). Let's + verbo propone algo al grupo y Let's not + verbo lo descarta. Because da la razón y so la consecuencia: It's cold, so we need gloves.",
+      "Errores típicos de hispanohablantes: «We need take…» (falta to o sobra take), «because is sunny» (falta it), «Let's to take» (sobra to) y «We don't need nothing» (doble negación). Corrige sin detener la actividad: repite la frase bien con naturalidad («Ah, we need a cap!») y sigue.",
+      "Para estar en desacuerdo con amabilidad, enseña «I don't think so» como bloque. Si un niño dice «I think we don't need…», acéptalo y reformula: «Right, I don't think we need it».",
+    ],
+    extras: "Find It at Home! y Packing Chant sirven como pausa activa. What If…? y The Most Useful Thing son buenas para grupos rápidos de voyagers que terminan antes la misión.",
   },
 });
 

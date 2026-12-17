@@ -19,6 +19,9 @@ Es un sitio estático (HTML, CSS y JS). No usa servidor, registro, perfiles, pun
 | `#/c/1` … `#/c/15` | Clase en 8 fases (`/p/explore`, `/p/mission`…) |
 | `#/c/N/card/a` | Tarjeta del estudiante (A, B, agent, observer…) |
 | `#/c/N/cards` | Lista de tarjetas con «Copiar enlace» |
+| `#/c/N/extra` | Actividades extra del grupo (banco de reserva) |
+| `#/c/N/bingo/<id>` | Tarjeta de bingo del alumno (distinta cada vez que se abre) |
+| `#/c/N/print/games` | Juegos y ejercicios para imprimir |
 | `#/c/N/print` | Tarjetas y plantillas para imprimir (`/print/all` incluye ambos grupos) |
 | `#/c/N/guide` | Guía docente en español |
 | `#/passport` · `#/how` · `#/credits` | Pasaporte · Cómo usar el portal · Créditos |
@@ -33,7 +36,9 @@ js/app.js               vistas, bloques y widgets (mapa, escena, carta al azar, 
 js/data/common.js       programa, grupos, fases, módulos (sello y criterio) y fechas
 js/data/c01.js … c15.js una misión por archivo (contenido + créditos de fotos)
 js/data/shared_*.js     créditos de portadas, mapa y foto de inicio
+js/data/cutouts.js      qué ícono reemplaza cada foto recortada, con su crédito
 assets/photos/          fotos de Wikimedia Commons (CC0, dominio público, CC BY, CC BY-SA)
+assets/cut/             fotos recortadas sin fondo (Wikimedia Commons) que reemplazan íconos
 assets/om/              íconos OpenMoji (CC BY-SA 4.0)
 assets/img/logo.png
 ```
@@ -44,9 +49,13 @@ El formato de cada misión está en `SCHEMA.md` de la carpeta de trabajo, y `c01
 node tools/fetch_om.js      descarga los íconos OpenMoji nuevos
 node tools/validate.js      revisa campos, imágenes, emojis, ortografía americana
 node tools/commons.js search "tema"  /  get "File:Nombre.jpg" cNN-nombre.jpg 1280
+node tools/cutout.js        recorta las fotos de tools/cutouts.json y tools/cutouts_*.json (código del ícono → foto de Commons)
+node tools/cutout.js --only a,b --tag x   recorta solo esas y arma review/sheets/cut_x.png para revisarlas
+node tools/candsheet.js nombre "búsqueda"  hoja de candidatos de Commons (review/sheets/nombre.png)
 ```
 
 ## Créditos
 - Fotos: Wikimedia Commons. El autor y la licencia de cada una están en la página Credits.
+- Fotos recortadas: Wikimedia Commons, con el fondo quitado. Se indica en Credits.
 - Íconos: OpenMoji, CC BY-SA 4.0.
 - Fuentes: Fredoka y Nunito, SIL OFL.
