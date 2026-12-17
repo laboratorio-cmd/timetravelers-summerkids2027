@@ -1,631 +1,564 @@
-/* TIME TRAVELERS portal · router, views and games (vanilla JS, no build step) */
+/* TRONWELL Summer Kids 2027 · Around the World — portal app (static, no data stored) */
 (() => {
-"use strict";
+  "use strict";
+  const SK = window.SK;
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const app = $("#app");
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const pad = n => String(n).padStart(2, "0");
+  const om = (code, cls = "") => code ? `<img class="om ${cls}" src="assets/om/${code}.svg" alt="" aria-hidden="true" loading="lazy">` : "";
+  const photo = (f, alt = "", cls = "") => `<img class="ph ${cls}" src="assets/photos/${esc(f)}" alt="${esc(alt)}" loading="lazy">`;
+  const pic = (it, cls = "") => it.img ? photo(it.img, it.w, cls) : it.o ? om(it.o, cls) : "";
+  const mission = n => SK.missions[n];
+  const moduleOf = m => SK.modules[m.module - 1];
+  const allMissions = () => Object.values(SK.missions).sort((a, b) => a.n - b.n);
+  const modVars = md => `--mc:${md.color};--ms:${md.soft}`;
+  const CARD_COLORS = ["#2F6DB5", "#E4572E", "#0E9AA7", "#8E44AD", "#D98E04", "#2E8B57"];
 
-/* ===================== helpers ===================== */
-const $ = (s, el = document) => el.querySelector(s);
-const app = () => $("#app");
-const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
-const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const pick = (a, n) => shuffle(a).slice(0, n);
-const store = {
-  get(k, d) { try { const v = localStorage.getItem("tt27-" + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem("tt27-" + k, JSON.stringify(v)); } catch (e) {} },
-};
-const S = n => SESSIONS.find(s => s.n === +n);
-const M = id => MISSIONS.find(m => m.id === +id);
-
-/* ---------- pictures: clipart only, no emojis ----------
-   o = OpenMoji clipart (assets/om/<code>.svg) · i = own drawing (assets/<path>)
-   c = color swatch · t = glyph · p = preposition diagram */
-const om = (code, cls = "") => `<img class="omi ${cls}" src="assets/om/${code}.svg" alt="" aria-hidden="true">`;
-const hasPic = it => typeof it === "object" && !!(it.o || it.i || it.c || it.t || it.p);
-function guideOf(s) { return GUIDES[s.guide || M(s.m).guide] || GUIDES.clockwell; }
-const teamIcon = k => `<img class="team-ic" src="assets/art/global/team_${k}.svg" alt="">`;
-function prepSVG(p) {
-  const box = (x, y, op = 1) => `<rect x="${x}" y="${y}" width="44" height="40" rx="5" fill="#B7793C" stroke="#7A4A1E" stroke-width="3" opacity="${op}"/>`;
-  const ball = (x, y) => `<circle cx="${x}" cy="${y}" r="11" fill="#E85D04" stroke="#9A3B00" stroke-width="3"/>`;
-  let g = "";
-  if (p === "in") g = box(28, 40) + ball(50, 62) + `<rect x="28" y="40" width="44" height="14" fill="#B7793C" opacity=".85"/>`;
-  if (p === "on") g = box(28, 48) + ball(50, 35);
-  if (p === "under") g = `<rect x="18" y="26" width="64" height="8" rx="3" fill="#7A4A1E"/><rect x="22" y="34" width="6" height="40" fill="#7A4A1E"/><rect x="72" y="34" width="6" height="40" fill="#7A4A1E"/>` + ball(50, 62);
-  if (p === "next") g = box(18, 44) + ball(80, 72);
-  if (p === "behind") g = ball(58, 46) + box(28, 44);
-  if (p === "between") g = `<rect x="6" y="44" width="30" height="40" rx="5" fill="#B7793C" stroke="#7A4A1E" stroke-width="3"/><rect x="64" y="44" width="30" height="40" rx="5" fill="#B7793C" stroke="#7A4A1E" stroke-width="3"/>` + ball(50, 72);
-  if (p === "front") g = box(28, 30) + `<circle cx="50" cy="66" r="17" fill="#E85D04" stroke="#9A3B00" stroke-width="3"/>`;
-  return `<svg viewBox="0 0 100 100" aria-hidden="true">${g}</svg>`;
-}
-function pic(it, cls = "") {
-  if (typeof it === "string") return `<span class="pic ${cls}"><span class="glyph">✦</span></span>`;
-  if (it.o) return `<span class="pic ${cls}"><img src="assets/om/${it.o}.svg" alt="${esc(it.w)}" loading="lazy"></span>`;
-  if (it.i) return `<span class="pic art ${cls}"><img src="assets/${it.i}" alt="${esc(it.w)}" loading="lazy"></span>`;
-  if (it.c) return `<span class="pic ${cls}"><span class="sw" style="background:${it.c}"></span></span>`;
-  if (it.t) return `<span class="pic ${cls}"><span class="glyph" style="font-size:${it.t.length > 2 ? .4 : it.t.length > 1 ? .5 : .62}em">${esc(it.t)}</span></span>`;
-  if (it.p) return `<span class="pic ${cls}">${prepSVG(it.p)}</span>`;
-  return `<span class="pic ${cls}"></span>`;
-}
-/* the guide character of the mission with a speech bubble */
-function guideHTML(s, pose = "happy", text = "", cls = "") {
-  const g = guideOf(s);
-  return `<div class="guide ${cls}"><img src="assets/${g[pose]}" alt="${esc(g.name)}">${text ? `<div class="bubble"><b>${esc(g.name)}</b>${text}</div>` : ""}</div>`;
-}
-
-/* ---------- voice (Web Speech API, American English) ---------- */
-let VOICE = null;
-function loadVoice() {
-  const vs = speechSynthesis.getVoices();
-  VOICE = vs.find(v => /en-US/i.test(v.lang) && /aria|jenny|samantha|google us english|zira|female/i.test(v.name))
-       || vs.find(v => /en-US/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang)) || null;
-}
-if ("speechSynthesis" in window) { loadVoice(); speechSynthesis.onvoiceschanged = loadVoice; }
-/* What the voice reads: "C-A-T" → letter names, "B4" → "B 4", no "· Italy" tails, no "…" */
-function speakable(text) {
-  return String(text).replace(/·.*$/, "")
-    .replace(/\b([A-Z])(?:-(?=[A-Z]\b))/g, "$1, ")        // C-A-T → C, A, T
-    .replace(/\b([A-Z])(\d+)\b/g, "$1 $2")                 // B4 → B 4
-    .replace(/_+|…/g, " ").trim();
-}
-/* Clicking the same word again within 6 seconds plays it slower (listen again, slowly). */
-let LAST_SAID = { text: "", at: 0 };
-function say(text) {
-  if (!("speechSynthesis" in window)) return;
-  speechSynthesis.cancel();
-  const now = Date.now(), again = LAST_SAID.text === text && now - LAST_SAID.at < 6000;
-  LAST_SAID = { text: again ? "" : text, at: now };
-  const u = new SpeechSynthesisUtterance(speakable(text));
-  u.lang = VOICE ? VOICE.lang : "en-US"; if (VOICE) u.voice = VOICE; u.rate = again ? .6 : .85; u.pitch = 1.05;
-  speechSynthesis.speak(u);
-}
-
-/* ---------- sounds (Web Audio) ---------- */
-let AC = null;
-function tone(freqs, dur = .12, type = "sine") {
-  try {
-    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
-    freqs.forEach((f, i) => {
-      const o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.value = f;
-      const t = AC.currentTime + i * dur; g.gain.setValueAtTime(.18, t); g.gain.exponentialRampToValueAtTime(.001, t + dur * 1.6);
-      o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + dur * 1.7);
-    });
-  } catch (e) {}
-}
-const sfx = { ok: () => tone([660, 880]), bad: () => tone([220, 170], .15, "square"), win: () => tone([523, 659, 784, 1047], .13), tick: () => tone([1200], .03) };
-
-function confetti(n = 80) {
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const cols = ["#F5A000", "#1AA3EE", "#2EC27E", "#E5484D", "#9D4EDD", "#fff"];
-  for (let i = 0; i < n; i++) {
-    const d = document.createElement("i"); d.className = "confetti";
-    d.style.left = Math.random() * 100 + "vw"; d.style.background = cols[i % cols.length];
-    d.style.animationDuration = 1.8 + Math.random() * 1.8 + "s"; d.style.animationDelay = Math.random() * .4 + "s";
-    document.body.appendChild(d); setTimeout(() => d.remove(), 4200);
+  /* ---------- route state ---------- */
+  let G = "explorers";
+  function parse() {
+    const h = location.hash.replace(/^#/, "") || "/";
+    const [p, q] = h.split("?");
+    const qs = new URLSearchParams(q || "");
+    if (qs.get("g") && SK.groups[qs.get("g")]) G = qs.get("g");
+    return { parts: p.split("/").filter(Boolean), qs };
   }
-}
-function toast(msg) { const t = document.createElement("div"); t.className = "toast"; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2200); }
+  const link = (path, g = G) => `#${path}?g=${g}`;
+  const absLink = path => location.href.split("#")[0] + link(path);
 
-/* ---------- state: teams & crystals ---------- */
-const teams = () => store.get("teams", { tick: 0, tock: 0 });
-function addPoints(team, n) { const t = teams(); t[team] = Math.max(0, t[team] + n); store.set("teams", t); renderMiniScore(); }
-function renderMiniScore() { const t = teams(); const el = $("#miniScore"); if (el) el.innerHTML = `<span class="tick">${teamIcon("tick")} Tick ${t.tick}</span><span class="tock">${teamIcon("tock")} Tock ${t.tock}</span>`; }
-const crystals = () => store.get("crystals", []);
-function toggleCrystal(n) {
-  let c = crystals(); const on = c.includes(n);
-  c = on ? c.filter(x => x !== n) : c.concat(n); store.set("crystals", c);
-  if (!on) { sfx.win(); confetti(); toast(`${S(n).crystal} unlocked!`); }
-  return !on;
-}
-
-/* ---------- vocab pools ---------- */
-function allVocab() { return SESSIONS.filter(s => Array.isArray(s.vocab)).flatMap(s => s.vocab.map(v => ({ ...v, s: s.n }))); }
-function sessionPool(s, set) {
-  if (set === "extra") return s.extra.items.map(x => typeof x === "string" ? { w: x } : x);
-  if (set === "alt" && s.extraVocab) return s.extraVocab;
-  if (s.vocab === "REVIEW") {
-    // 3 words per mission, never the same word or the same picture twice (legs/legs, swim/swimming, beach/summer)
-    const out = [], seenW = new Set(), seenP = new Set();
-    MISSIONS.slice(0, 5).forEach(m => {
-      let k = 0;
-      for (const v of shuffle(SESSIONS.filter(x => x.m === m.id && Array.isArray(x.vocab)).flatMap(x => x.vocab))) {
-        if (k === 3) break;
-        if (seenW.has(v.w) || seenP.has(picKey(v))) continue;
-        seenW.add(v.w); seenP.add(picKey(v)); out.push(v); k++;
-      }
-    });
-    return out;
+  /* ---------- audio (en-US, 2nd click slower) ---------- */
+  let voice = null, lastSaid = "", lastAt = 0;
+  function pickVoice() {
+    const vs = speechSynthesis.getVoices().filter(v => /^en[-_]US/i.test(v.lang));
+    voice = vs.find(v => /Aria|Jenny|Samantha|Google US English|Zira/i.test(v.name)) || vs[0] || null;
   }
-  return s.vocab;
-}
-/* two items with the same picture must never be options in the same question */
-const picKey = v => v.o || v.i || v.c || v.t || v.p || v.w;
-const distinct = (a, b) => a.w !== b.w && picKey(a) !== picKey(b);
-const setLabel = s => s.n === 1 ? "Numbers 1–100" : s.n === 4 ? "Alphabet" : "Set 2";
-function themeVars(m) { return `--c1:${m.c1};--c2:${m.c2};--acc:${m.acc}`; }
+  if ("speechSynthesis" in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+  function speak(text) {
+    if (!("speechSynthesis" in window)) return;
+    const t = String(text).replace(/…|\.\.\.|_{2,}/g, " ").replace(/\s*\/\s*/g, ". ").replace(/\s+/g, " ").trim();
+    const slow = t === lastSaid && Date.now() - lastAt < 6000;
+    lastSaid = t; lastAt = Date.now();
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(t);
+    u.lang = "en-US"; if (voice) u.voice = voice; u.rate = slow ? 0.62 : 0.88;
+    speechSynthesis.speak(u);
+  }
+  const spk = t => `<button class="spk" data-say="${esc(t)}" aria-label="Listen" title="Listen (click twice: slower)">${om("1F50A")}</button>`;
 
-/* ===================== views ===================== */
-/* crystals: the 15 crystal drawings of the pilot (grey when locked) */
-function gemHTML(s, on) {
-  return `<span class="gem-w" style="--g:${s.color}"><img class="cry" src="assets/art/global/crystal_${String(s.n).padStart(2, "0")}.svg" alt=""></span>`;
-}
-
-function viewHome() {
-  const c = crystals();
-  const next = SESSIONS.find(s => !c.includes(s.n)) || SESSIONS[14];
-  app().innerHTML = `
-  <section class="hero"><div class="wrap">
-    <div>
-      <div class="kicker">Summer Kids 2027 · TRONWELL</div>
-      <h1>Time Travelers</h1>
-      <p class="lead">The time machine is broken and 15 energy crystals are lost in history. Travel through 5 eras, play, speak English and bring every crystal back!</p>
-      <div class="meta"><span class="chip">${om("1F4C5")} Jan 6 – Feb 24, 2027</span><span class="chip">${om("1F554")} Mon &amp; Wed · 5–7 pm</span><span class="chip">${om("1F4BB")} Google Meet</span><span class="chip">${om("1F9D2")} 7–15 years · ${PROGRAM.level}</span></div>
-      <a class="btn" href="#/s/${next.n}">Next stop: Session ${next.n} · ${esc(next.title)} →</a>
-    </div>
-    <div class="portal-w"><div class="portal" aria-hidden="true"><div class="ring"></div><div class="ring r2"></div><div class="ring r3"></div><div class="face"><img src="assets/img/home.jpg" alt=""></div></div>
-      <img class="hero-guide" src="assets/${GUIDES.clockwell.happy}" alt="Professor Clockwell"></div>
-  </div></section>
-
-  <section class="block"><div class="wrap">
-    <div class="sec-head"><div><h2>The Crystal Machine</h2><div class="muted">${c.length} of 15 crystals recovered</div></div>
-      <a class="btn ghost sm" href="#/tools">Teacher tools</a></div>
-    <div class="panel">
-      <div class="machine">${SESSIONS.map(s => `<a class="slot ${c.includes(s.n) ? "on" : "off"} ${s.n === 15 ? "white" : ""}" href="#/s/${s.n}" title="${esc(s.crystal)}">${gemHTML(s)}<small>${s.n}</small></a>`).join("")}</div>
-      <div class="progress"><i style="width:${c.length / 15 * 100}%"></i></div>
-    </div>
-  </div></section>
-
-  <section class="block"><div class="wrap">
-    <div class="sec-head"><h2>Choose your mission</h2><span class="muted">5 missions · 3 sessions each</span></div>
-    <div class="missions">${MISSIONS.map(m => `
-      <a class="mcard" href="#/m/${m.id}" style="${themeVars(m)}">
-        <img src="${m.photo}" alt="" loading="lazy">
-        <img class="mguide" src="assets/${GUIDES[m.guide].happy}" alt="${esc(GUIDES[m.guide].name)}" loading="lazy">
-        <span class="num">Mission ${m.id}</span>
-        <span class="era">${esc(m.era)}</span>
-        <h3>${esc(m.name)}</h3>
-        <div class="dots">${m.sessions.map(n => `<i class="${c.includes(n) ? "on" : ""}"></i>`).join("")}</div>
-      </a>`).join("")}</div>
-  </div></section>`;
-}
-
-function viewMission(id) {
-  const m = M(id); if (!m) return viewHome();
-  const c = crystals();
-  app().innerHTML = `
-  <header class="phead deco m${m.id}" style="${themeVars(m)}"><img class="bg" src="${m.photo}" alt="">
-    <div class="wrap phead-row"><div><div class="crumbs"><a href="#/">Home</a> › Mission ${m.id}</div>
-      <div class="kicker" style="color:var(--acc)">Mission ${m.id} · ${esc(m.era)}</div>
-      <h1>${esc(m.name)}</h1>
-      <p class="lead" style="max-width:560px">Three sessions, three crystals. Complete the Crystal Challenge in each session to unlock its crystal.</p></div>
-      <img class="phead-guide" src="assets/${GUIDES[m.guide].happy}" alt="${esc(GUIDES[m.guide].name)}">
-    </div></header>
-  <section class="block" style="${themeVars(m)}"><div class="wrap"><div class="scards">
-    ${m.sessions.map(n => { const s = S(n); const pool = Array.isArray(s.vocab) ? s.vocab : allVocab();
-      return `<a class="scard" href="#/s/${n}">
-        <div class="row"><span class="slot ${c.includes(n) ? "on" : "off"} ${n === 15 ? "white" : ""}">${gemHTML(s)}</span>
-          <div><div class="muted" style="font-weight:800;font-size:13px">SESSION ${n} · ${esc(s.date)}</div><h3>${esc(s.title)}</h3></div></div>
-        <div>${s.star ? `<span class="chip tag-star">★ Mission challenge</span> ` : ""}<span class="chip">${esc(s.crystal)}</span></div>
-        <div class="pv">${pick(pool, 6).map(v => pic(v)).join("")}</div>
-        <div class="muted" style="font-size:15px">${esc(s.story)}</div>
-      </a>`; }).join("")}
-  </div>
-  <div style="margin-top:22px;display:flex;gap:10px;flex-wrap:wrap">
-    ${id > 1 ? `<a class="btn ghost" href="#/m/${id - 1}">← Mission ${id - 1}</a>` : ""}
-    ${id < 5 ? `<a class="btn" href="#/m/${+id + 1}">Mission ${+id + 1} →</a>` : ""}
-  </div></div></section>`;
-}
-
-function viewSession(n) {
-  const s = S(n); if (!s) return viewHome();
-  const m = M(s.m); const c = crystals(); const on = c.includes(s.n);
-  const vocab = sessionPool(s);
-  app().innerHTML = `
-  <header class="phead deco m${m.id}" style="${themeVars(m)}"><img class="bg" src="${m.photo}" alt="">
-    <div class="wrap"><div class="crumbs"><a href="#/">Home</a> › <a href="#/m/${m.id}">${esc(m.name)}</a> › Session ${s.n}</div>
-      <div class="kicker" style="color:var(--acc)">Session ${s.n} · ${esc(s.date)}${s.star ? " · ★ Mission challenge" : ""}</div>
-      <h1>${esc(s.title)}</h1>
-      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
-        <span class="slot ${on ? "on" : "off"} ${s.n === 15 ? "white" : ""}" id="sgem">${gemHTML(s)}</span>
-        <b style="font-family:var(--fh);font-size:20px">${esc(s.crystal)}</b>
-        <button class="btn sm" id="unlock">${on ? "✓ Crystal unlocked" : "Unlock crystal"}</button>
-      </div>
-    </div></header>
-
-  <div style="${themeVars(m)}">
-  <section class="block"><div class="wrap grid2">
-    <div class="panel"><h3>Mission message</h3>
-      <div class="msg">${guideHTML(s, "happy", "", "big")}<p class="story bubble-l">${esc(s.story)}</p></div>
-      <h3 style="margin-top:16px">${om("1F3AF", "h")} Today I can…</h3><ul class="goals">${s.goals.map(g => `<li>${esc(g)}</li>`).join("")}</ul></div>
-    <div class="panel"><h3>${om("1F5E3", "h")} Key phrases</h3><div class="phrases">
-      ${s.phrases.map(p => `<button class="phrase" data-say="${esc(p)}">${esc(p)}<span class="spk">${om("1F50A")}</span></button>`).join("")}</div></div>
-  </div></section>
-
-  <section class="block"><div class="wrap">
-    <div class="sec-head"><h2>Vocabulary Lab</h2><span class="muted">Click a card to hear the word · click again to hear it slowly${s.vocab === "REVIEW" ? " · random review from all missions" : ""}</span></div>
-    <div class="vgrid">${vocab.map(v => `<button class="vcard" data-say="${esc(v.w)}">${pic(v)}<span>${esc(v.w)}</span></button>`).join("")}</div>
-    ${s.extraVocab ? `<details style="margin-top:14px"><summary class="btn ghost sm" style="list-style:none">${setLabel(s)}</summary>
-      <div class="vgrid" style="margin-top:12px">${s.extraVocab.map(v => `<button class="vcard" data-say="${esc(v.w)}">${pic(v)}<span>${esc(v.w)}</span></button>`).join("")}</div></details>` : ""}
-  </div></section>
-
-  <section class="block"><div class="wrap">
-    <div class="sec-head"><h2>Game Zone</h2><span class="muted">Play with today's words</span></div>
-    <div class="ggrid">${GAMES.map(g => `<a class="gcard" href="#/g/${g.id}/${s.n}"><span class="ic">${om(g.icon)}</span><b>${g.name}</b><span>${g.desc}</span></a>`).join("")}</div>
-  </div></section>
-
-  <section class="block"><div class="wrap"><div class="extra">
-    ${om("1F31E", "xl")}
-    <div style="flex:1;min-width:220px"><div style="font-weight:800;letter-spacing:2px;font-size:13px">SUMMER EXTRA</div><h3>${esc(s.extra.title)}</h3><div style="font-weight:700">${esc(s.extra.prompt)}</div></div>
-    <a class="btn" href="#/g/wheel/${s.n}/extra">${om("1F3A1", "b")} Spin the Summer Wheel</a>
-  </div></div></section>
-
-  <section class="block"><div class="wrap" style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
-    ${s.n > 1 ? `<a class="btn ghost" href="#/s/${s.n - 1}">← Session ${s.n - 1}</a>` : "<span></span>"}
-    ${s.n < 15 ? `<a class="btn" href="#/s/${s.n + 1}">Session ${s.n + 1} →</a>` : ""}
-  </div></section></div>`;
-
-  app().querySelectorAll("[data-say]").forEach(b => b.addEventListener("click", () => {
-    say(b.dataset.say); b.classList.add("speaking"); setTimeout(() => b.classList.remove("speaking"), 700);
-  }));
-  $("#unlock").addEventListener("click", () => {
-    const nowOn = toggleCrystal(s.n);
-    const g = $("#sgem"); g.classList.toggle("on", nowOn); g.classList.toggle("off", !nowOn);
-    if (nowOn) { g.classList.remove("pop"); void g.offsetWidth; g.classList.add("pop"); }
-    $("#unlock").textContent = nowOn ? "✓ Crystal unlocked" : "Unlock crystal";
-  });
-}
-
-/* ===================== game shell ===================== */
-function viewGame(id, n, set) {
-  const s = S(n); const g = GAMES.find(x => x.id === id); if (!s || !g) return viewHome();
-  const m = M(s.m);
-  set = set || "main";
-  const canAlt = !!s.extraVocab && !["sentence", "wheel"].includes(id);
-  app().innerHTML = `
-  <div class="stage deco m${m.id}" style="${themeVars(m)}"><div class="wrap">
-    <div class="ghead">
-      <a class="btn ghost sm" href="#/s/${s.n}">← Session ${s.n}</a>
-      <h1>${om(g.icon, "h1")} ${set === "extra" ? "Summer Wheel · " + esc(s.extra.title) : g.name}</h1>
-      <span class="sp"></span>
-      ${canAlt ? `<a class="btn ghost sm" href="#/g/${id}/${s.n}${set === "alt" ? "" : "/alt"}">${set === "alt" ? "Words" : setLabel(s)}</a>` : ""}
-      <span class="scorebox">${om("2B50")} <span id="score">0</span></span>
-    </div>
-    <div class="board-w"><div class="board frame-m${m.id}" id="board"></div>${guideHTML(s, "happy", "", "corner")}</div>
-  </div></div>`;
-  const board = $("#board");
-  let score = 0;
-  const ctx = {
-    s, set, board,
-    pool: sessionPool(s, set),
-    add(n = 1) { score += n; $("#score").textContent = score; },
-    get score() { return score; },
-    end(total) { endScreen(ctx, total); },
-  };
-  (ENGINES[id] || ENGINES.flash)(ctx);
-}
-
-function endScreen(ctx, total) {
-  sfx.win(); confetti();
-  const pts = Math.max(1, Math.round(ctx.score / Math.max(1, total) * 5));
-  const msg = ctx.score >= total * .8 ? "Excellent work!" : ctx.score >= total / 2 ? "Well done!" : "Good try! Let's play again!";
-  ctx.board.innerHTML = `<div class="center end">
-    ${guideHTML(ctx.s, "cheer", msg, "end-guide")}
-    <p style="font-size:22px;font-weight:800">${om("1F3C6", "h")} You got ${ctx.score} out of ${total}.</p>
-    <p class="muted" style="color:#5B6B80">Give <b>${pts}</b> points to the team that played:</p>
-    <div class="teams"><button class="btn blue" data-t="tick">${teamIcon("tick")} Team Tick +${pts}</button><button class="btn" data-t="tock">${teamIcon("tock")} Team Tock +${pts}</button></div>
-    <div class="row-btns" style="margin-top:8px"><button class="btn ghost sm" style="color:var(--navy);border-color:#D7E3F1" id="again">↻ Play again</button>
-      <a class="btn ghost sm" style="color:var(--navy);border-color:#D7E3F1" href="#/s/${ctx.s.n}">Back to session</a></div></div>`;
-  ctx.board.querySelectorAll("[data-t]").forEach(b => b.addEventListener("click", () => {
-    addPoints(b.dataset.t, pts); toast(`+${pts} for Team ${b.dataset.t === "tick" ? "Tick" : "Tock"}!`);
-    ctx.board.querySelectorAll("[data-t]").forEach(x => x.disabled = true);
-  }));
-  $("#again").addEventListener("click", route);
-}
-
-/* ===================== game engines ===================== */
-const ENGINES = {};
-
-/* 1. Flashcards */
-ENGINES.flash = ctx => {
-  const items = shuffle(ctx.pool); let i = 0;
-  const draw = () => {
-    const it = items[i];
-    ctx.board.innerHTML = `<div class="center">
-      <div class="round">Card ${i + 1} / ${items.length} · Say the word, then click the card to check</div>
-      <button class="flash" id="fc" aria-label="Flip card"><div class="in"><div class="f">${pic(it)}</div><div class="b">${esc(it.w)}</div></div></button>
-      <div class="row-btns"><button class="btn ghost sm" style="color:var(--navy);border-color:#D7E3F1" id="prev">← Back</button>
-        <button class="btn blue sm" id="hear">${om("1F50A", "b")} Listen</button><button class="btn sm" id="next">Next →</button></div></div>`;
-    $("#fc").addEventListener("click", () => { $("#fc").classList.toggle("flip"); if ($("#fc").classList.contains("flip")) say(it.w); });
-    $("#hear").addEventListener("click", () => say(it.w));
-    $("#prev").addEventListener("click", () => { i = (i - 1 + items.length) % items.length; draw(); });
-    $("#next").addEventListener("click", () => { ctx.add(); i = (i + 1) % items.length; draw(); });
-  };
-  draw();
-};
-
-/* 2. Listen & Click */
-ENGINES.listen = ctx => {
-  const rounds = Math.min(10, ctx.pool.length); const order = pick(ctx.pool, rounds); let r = 0;
-  const draw = () => {
-    const it = order[r]; const opts = shuffle([it, ...pick(ctx.pool.filter(x => distinct(x, it)), 5)]);
-    ctx.board.innerHTML = `<div class="center"><div class="round">Round ${r + 1} / ${rounds}</div>
-      <button class="speak-btn" id="sp" aria-label="Listen">${om("1F50A")}</button><div style="font-weight:800;color:#5B6B80">Listen and click the picture</div>
-      <div class="tiles">${opts.map(o => `<button class="tile" data-w="${esc(o.w)}" aria-label="option">${pic(o)}</button>`).join("")}</div></div>`;
-    const play = () => say(it.w); $("#sp").addEventListener("click", play); setTimeout(play, 300);
-    let tried = false;
-    ctx.board.querySelectorAll(".tile").forEach(b => b.addEventListener("click", () => {
-      if (b.dataset.w === it.w) { b.classList.add("ok"); sfx.ok(); if (!tried) ctx.add(); setTimeout(() => (++r < rounds ? draw() : ctx.end(rounds)), 800); }
-      else { b.classList.add("bad"); sfx.bad(); tried = true; }
-    }));
-  };
-  draw();
-};
-
-/* 3. Picture quiz */
-ENGINES.quiz = ctx => {
-  const rounds = Math.min(10, ctx.pool.length); const order = pick(ctx.pool, rounds); let r = 0;
-  const draw = () => {
-    const it = order[r]; const opts = shuffle([it, ...pick(ctx.pool.filter(x => distinct(x, it)), 3)]);
-    ctx.board.innerHTML = `<div class="center"><div class="round">Question ${r + 1} / ${rounds}</div>
-      <div class="big-pic">${pic(it)}</div><div style="font-weight:800;color:#5B6B80;font-size:20px">Look and choose the word!</div>
-      <div class="opts">${opts.map(o => `<button class="opt" data-w="${esc(o.w)}">${esc(o.w)}</button>`).join("")}</div></div>`;
-    let tried = false;
-    ctx.board.querySelectorAll(".opt").forEach(b => b.addEventListener("click", () => {
-      if (b.dataset.w === it.w) { b.classList.add("ok"); sfx.ok(); say(it.w); if (!tried) ctx.add(); setTimeout(() => (++r < rounds ? draw() : ctx.end(rounds)), 1000); }
-      else { b.classList.add("bad"); sfx.bad(); tried = true; }
-    }));
-  };
-  draw();
-};
-
-/* 4. Memory match (picture ↔ word) */
-ENGINES.memory = ctx => {
-  const pairs = pick(ctx.pool, Math.min(6, ctx.pool.length));
-  const cards = shuffle(pairs.flatMap((p, k) => [{ k, html: pic(p), w: p.w }, { k, html: `<span>${esc(p.w)}</span>`, w: p.w }]));
-  ctx.board.innerHTML = `<div class="center"><div class="round">Find the picture and its word</div>
-    <div class="mem">${cards.map((c, i) => `<button class="mc" data-i="${i}" aria-label="card"><div class="in"><div class="f">?</div><div class="b">${c.html}</div></div></button>`).join("")}</div>
-    <div style="font-weight:800;color:#5B6B80" id="moves">Moves: 0</div></div>`;
-  let open = [], moves = 0, found = 0, lock = false;
-  ctx.board.querySelectorAll(".mc").forEach(b => b.addEventListener("click", () => {
-    if (lock || b.classList.contains("open") || b.classList.contains("done")) return;
-    b.classList.add("open"); open.push(b); sfx.tick();
-    if (open.length === 2) {
-      moves++; $("#moves").textContent = "Moves: " + moves; lock = true;
-      const [a, c] = open.map(x => cards[+x.dataset.i]);
-      if (a.k === c.k) { setTimeout(() => { open.forEach(x => x.classList.add("done")); open = []; lock = false; sfx.ok(); say(a.w); ctx.add(); if (++found === pairs.length) setTimeout(() => ctx.end(pairs.length), 900); }, 400); }
-      else { setTimeout(() => { open.forEach(x => x.classList.remove("open")); open = []; lock = false; }, 1000); }
+  /* ---------- blocks ---------- */
+  function blocks(arr, m, opt = {}) { return (arr || []).map(b => block(b, m, opt)).join(""); }
+  function block(b, m, opt) {
+    switch (b.t) {
+      case "text": return `<p class="b-text">${esc(b.text)}</p>`;
+      case "tip": return `<p class="b-tip">${om("1F4A1")} ${esc(b.text)}</p>`;
+      case "steps": return `<ol class="b-steps">${b.items.map(s => `<li>${esc(s)}</li>`).join("")}</ol>`;
+      case "facts": return `<div class="b-facts">${b.title ? `<h4>${esc(b.title)}</h4>` : ""}<dl>${b.rows.map(r => `<dt>${esc(r[0])}</dt><dd>${r[2] ? om(r[2]) : ""}<span>${esc(r[1])}</span></dd>`).join("")}</dl></div>`;
+      case "items": return `<div class="b-items${b.big ? " big" : ""}">${b.title ? `<h4>${esc(b.title)}</h4>` : ""}<div class="grid">${b.items.map(it =>
+        `<figure class="it${it.tag ? " tagged" : ""}">${pic(it)}<figcaption>${esc(it.w)}${it.note ? `<small>${esc(it.note)}</small>` : ""}</figcaption>${it.tag ? `<span class="tag">${esc(it.tag)}</span>` : ""}</figure>`).join("")}</div></div>`;
+      case "table": return `<div class="b-table">${b.title ? `<h4>${esc(b.title)}</h4>` : ""}<table><thead><tr>${b.head.map(h => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${b.rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+      case "ask": return `<div class="b-ask"><span class="lbl">${om("2753")} Ask</span>${b.lines.map(l => `<p class="bub q">${esc(l)}${spk(l)}</p>`).join("")}</div>`;
+      case "say": return `<div class="b-say"><span class="lbl">${om("1F5E3")} Say</span>${b.lines.map(l => `<p class="bub a">${frame(l)}${spk(l)}</p>`).join("")}</div>`;
+      case "model": return modelHTML(b.lines);
+      case "words": return wordsHTML(b.items);
+      case "photo": return `<figure class="b-photo">${photo(b.img, b.caption)}${b.caption ? `<figcaption>${esc(b.caption)}</figcaption>` : ""}</figure>`;
+      case "photos": return `<div class="b-photos n${b.items.length}">${b.items.map(it => `<figure>${photo(it.img, it.caption)}${it.caption ? `<figcaption>${esc(it.caption)}</figcaption>` : ""}</figure>`).join("")}</div>`;
+      case "route": return `<div class="b-route">${b.title ? `<h4>${esc(b.title)}</h4>` : ""}<ol>${b.stops.map((s, i) => `<li>${pic(s)}<b>${esc(s.w)}</b>${s.note ? `<small>${esc(s.note)}</small>` : ""}</li>${i < b.stops.length - 1 ? '<li class="arr" aria-hidden="true">→</li>' : ""}`).join("")}</ol></div>`;
+      case "form": return `<div class="b-form"><h4>${om("270F")} ${esc(b.title)}</h4>${b.fields.map(f => `<div class="fl"><span>${esc(f)}</span><i></i></div>`).join("")}<p class="paper">${om("1F4DD")} Write on paper or in your notebook.</p></div>`;
+      case "draw": return `<div class="b-draw"><span>${om("1F58D")} ${esc(b.label)}</span></div>`;
+      case "secret": return `<div class="b-secret"><button class="btn ghost reveal" data-reveal>${om("1F50E")} ${esc(b.label)}</button><div class="hidden-c" hidden>${b.text ? `<p>${esc(b.text)}</p>` : ""}${b.items ? `<div class="b-items"><div class="grid">${b.items.map(it => `<figure class="it">${pic(it)}<figcaption>${esc(it.w)}</figcaption></figure>`).join("")}</div></div>` : ""}</div></div>`;
+      case "levelup": return `<div class="b-level"><span class="lbl">${om("1F680")} Level up</span><ul>${b.lines.map(l => `<li>${esc(l)}${spk(l)}</li>`).join("")}</ul></div>`;
+      case "widget": return widget(b.id, m, opt);
+      default: return "";
     }
-  }));
-};
+  }
+  const frame = l => esc(l).replace(/…|_{2,}/g, '<span class="blank">…</span>');
+  const modelHTML = lines => `<div class="b-model"><button class="btn sm playall" data-playall>${om("25B6")} Play all</button>${lines.map(([who, t]) =>
+    `<p class="ml ${who === "A" ? "a" : "b"}"><span class="who">${esc(who)}</span><span class="t">${esc(t)}</span>${spk(t)}</p>`).join("")}</div>`;
+  const wordsHTML = items => `<div class="b-words">${items.map(it => `<button class="chip" data-say="${esc(it.w)}">${pic(it)}<span>${esc(it.w)}</span></button>`).join("")}</div>`;
 
-/* 5. What's missing? */
-ENGINES.missing = ctx => {
-  const rounds = 5; let r = 0;
-  const draw = () => {
-    const show = pick(ctx.pool, Math.min(6, ctx.pool.length)); const gone = show[Math.floor(Math.random() * show.length)];
-    ctx.board.innerHTML = `<div class="center"><div class="round">Round ${r + 1} / ${rounds} · look carefully!</div>
-      <div class="lineup">${show.map(v => `<div class="slotm">${pic(v)}</div>`).join("")}</div>
-      <button class="btn" id="close">${om("1F648", "b")} Close your eyes!</button></div>`;
-    $("#close").addEventListener("click", () => {
-      const cur = document.createElement("div"); cur.className = "curtain"; cur.innerHTML = `<div>Close your eyes…</div><div id="cd" style="font-size:90px">3</div>`;
-      ctx.board.appendChild(cur); let k = 3; sfx.tick();
-      const iv = setInterval(() => { k--; sfx.tick(); if (k > 0) $("#cd").textContent = k; else { clearInterval(iv); reveal(); } }, 900);
-    });
-    const reveal = () => {
-      const rest = shuffle(show.filter(v => v !== gone));
-      const opts = shuffle([gone, ...pick(show.filter(v => v !== gone), Math.min(2, show.length - 1))]);
-      ctx.board.innerHTML = `<div class="center"><div class="round">Round ${r + 1} / ${rounds}</div>
-        <div class="lineup">${rest.map(v => `<div class="slotm">${pic(v)}</div>`).join("")}<div class="slotm q">?</div></div>
-        <div style="font-weight:800;color:#5B6B80;font-size:20px">Open your eyes! What's missing?</div>
-        <div class="opts">${opts.map(o => `<button class="opt" data-w="${esc(o.w)}">${esc(o.w)}</button>`).join("")}</div></div>`;
-      let tried = false;
-      ctx.board.querySelectorAll(".opt").forEach(b => b.addEventListener("click", () => {
-        if (b.dataset.w === gone.w) { b.classList.add("ok"); sfx.ok(); say(gone.w); if (!tried) ctx.add();
-          $(".slotm.q").innerHTML = pic(gone); $(".slotm.q").classList.remove("q");
-          setTimeout(() => (++r < rounds ? draw() : ctx.end(rounds)), 1300); }
-        else { b.classList.add("bad"); sfx.bad(); tried = true; }
-      }));
-    };
-  };
-  draw();
-};
+  /* ---------- widgets ---------- */
+  function widget(id, m, opt) {
+    const w = (m.widgets || {})[id];
+    if (!w) return "";
+    const key = `w-${m.n}-${id}-${Math.random().toString(36).slice(2, 7)}`;
+    if (opt.print) return widgetPrint(w, m);
+    switch (w.type) {
+      case "timer": return `<div class="w-timer" id="${key}" data-min="${w.minutes}"><span class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="bg"/><circle cx="60" cy="60" r="52" class="fg"/></svg><b>${pad(Math.floor(w.minutes))}:${pad(Math.round(w.minutes * 60) % 60)}</b></span><span class="tbtns"><button class="btn sm" data-t="go">Start</button><button class="btn ghost sm" data-t="reset">Reset</button></span></div>`;
+      case "map": return `<div class="w-map" id="${key}">${mapSVG(w, true)}${w.closable ? `<p class="hint">${om("1F6A7")} Click a street to close it. Click again to open it.</p>` : ""}</div>`;
+      case "scene": return `<div class="w-scene">${sceneHTML(w)}</div>`;
+      case "draw": return `<div class="w-draw" data-w='${esc(JSON.stringify(w.cards))}'><div class="dcard empty"><span>${om("1F0CF")}</span><b>${esc(w.label)}</b></div><button class="btn" data-draw>${om("1F3B2", "b")} Draw a card</button></div>`;
+      case "postcard": return postcardHTML(w);
+      case "match": return matchHTML(w);
+      default: return "";
+    }
+  }
+  function widgetPrint(w, m) {
+    switch (w.type) {
+      case "timer": return "";
+      case "map": return `<div class="w-map">${mapSVG(w, false)}</div>`;
+      case "scene": return `<div class="w-scene">${sceneHTML(w)}</div>`;
+      case "draw": return `<div class="b-items"><h4>${esc(w.label)}s</h4><div class="grid">${w.cards.map(c => `<figure class="it">${pic(c)}<figcaption>${esc(c.w)}</figcaption></figure>`).join("")}</div></div>`;
+      case "postcard": return `<div class="pc-print"><div class="pc-l">${w.prompts.map(p => `<div class="fl"><span>${esc(p)}</span><i></i></div>`).join("")}</div><div class="pc-r"><div class="stamp-box">${om("1F4EE")}</div><div class="fl"><span>To:</span><i></i></div><div class="fl"><span></span><i></i></div></div></div>`;
+      case "match": return `<div class="b-items"><div class="grid">${w.pairs.map(p => `<figure class="it">${pic(p)}<figcaption>${esc(p.w)}</figcaption></figure>`).join("")}</div></div>`;
+      default: return "";
+    }
+  }
 
-/* 6. Word builder (spelling) */
-ENGINES.spell = ctx => {
-  const okWord = v => v.w.replace(/[^a-z]/gi, "").length >= 2 && v.w.length <= 14;
-  let pool = ctx.pool.filter(okWord);
-  if (!pool.length) pool = (Array.isArray(ctx.s.vocab) ? ctx.s.vocab : SESSIONS[0].vocab).filter(okWord);   // e.g. the alphabet set → today's words
-  const rounds = Math.min(8, pool.length); const order = pick(pool, rounds); let r = 0;
-  const draw = () => {
-    const it = order[r]; const target = it.w.toLowerCase();
-    const letters = target.split("").map((ch, i) => ({ ch, i })).filter(x => x.ch !== " ");
-    let mix = shuffle(letters); if (mix.map(x => x.ch).join("") === letters.map(x => x.ch).join("") && mix.length > 1) mix = mix.reverse();
-    ctx.board.innerHTML = `<div class="center"><div class="round">Word ${r + 1} / ${rounds}</div>
-      <div style="font-weight:800;color:#5B6B80;font-size:20px">Listen and spell the word</div>
-      <div class="big-pic">${pic(it)}</div>
-      <div class="answer" id="ans"></div>
-      <div class="pool">${mix.map((x, k) => `<button class="lt" data-k="${k}">${esc(x.ch)}</button>`).join("")}</div>
-      <div class="row-btns"><button class="btn blue sm" id="hint">${om("1F50A", "b")} Listen</button><button class="btn ghost sm" style="color:var(--navy);border-color:#D7E3F1" id="undo">⌫ Undo</button></div></div>`;
-    const built = [];
-    const need = () => letters[built.length] && letters[built.length].ch;   // the next letter of the word
-    const paint = () => {
-      let out = "", b = 0;
-      for (const ch of target) { if (ch === " ") out += `<span style="width:18px"></span>`; else { out += b < built.length ? `<span class="lt">${esc(mix[built[b]].ch)}</span>` : `<span class="lt" style="opacity:.18">_</span>`; b++; } }
-      $("#ans").innerHTML = out;
-    };
-    paint(); setTimeout(() => say(it.w), 300);
-    $("#hint").addEventListener("click", () => say(it.w));
-    $("#undo").addEventListener("click", () => { const k = built.pop(); if (k !== undefined) ctx.board.querySelector(`.pool [data-k="${k}"]`).classList.remove("used"); paint(); });
-    let tried = false;
-    ctx.board.querySelectorAll(".pool .lt").forEach(b => b.addEventListener("click", () => {
-      if (b.classList.contains("used")) return;
-      // immediate feedback: a wrong letter shakes and stays in the pool (no need to start again)
-      if (mix[+b.dataset.k].ch !== need()) { b.classList.remove("bad"); void b.offsetWidth; b.classList.add("bad"); sfx.bad(); tried = true; return; }
-      b.classList.add("used"); built.push(+b.dataset.k); sfx.tick(); paint();
-      if (built.length === letters.length) {
-        $("#ans").classList.add("ok"); sfx.ok(); say(it.w); if (!tried) ctx.add();
-        setTimeout(() => (++r < rounds ? draw() : ctx.end(rounds)), 1300);
+  // City map: blocks + streets, optional closable street segments
+  function mapSVG(w, interactive) {
+    const B = 120, S = 34, W = w.cols * B + (w.cols + 1) * S, H = w.rows * B + (w.rows + 1) * S;
+    const bx = c => S + c * (B + S), by = r => S + r * (B + S);
+    let g = `<rect width="${W}" height="${H}" rx="18" class="m-street"/>`;
+    // street segments (clickable)
+    let seg = "";
+    for (let r = 0; r <= w.rows; r++) for (let c = 0; c < w.cols; c++) { const x = bx(c), y = r * (B + S); seg += `<rect class="m-seg" data-seg="h${r}-${c}" x="${x}" y="${y}" width="${B}" height="${S}"/>`; }
+    for (let c = 0; c <= w.cols; c++) for (let r = 0; r < w.rows; r++) { const x = c * (B + S), y = by(r); seg += `<rect class="m-seg" data-seg="v${c}-${r}" x="${x}" y="${y}" width="${S}" height="${B}"/>`; }
+    // dashed center lines
+    let lines = "";
+    for (let r = 0; r <= w.rows; r++) { const y = r * (B + S) + S / 2; lines += `<line x1="6" x2="${W - 6}" y1="${y}" y2="${y}" class="m-dash"/>`; }
+    for (let c = 0; c <= w.cols; c++) { const x = c * (B + S) + S / 2; lines += `<line y1="6" y2="${H - 6}" x1="${x}" x2="${x}" class="m-dash"/>`; }
+    let blocksS = "";
+    for (let r = 0; r < w.rows; r++) for (let c = 0; c < w.cols; c++) blocksS += `<rect x="${bx(c)}" y="${by(r)}" width="${B}" height="${B}" rx="12" class="m-block"/>`;
+    let places = "";
+    for (const p of w.places || []) {
+      const [c, r] = p.at, x = bx(c), y = by(r);
+      places += `<image href="assets/om/${p.o}.svg" x="${x + B / 2 - 34}" y="${y + 8}" width="68" height="68"/>` +
+        `<text x="${x + B / 2}" y="${y + B - 14}" class="m-label${p.w === "?" ? " q" : ""}">${esc(p.w === "?" ? "?" : p.w)}</text>`;
+    }
+    if (w.start) {
+      const [c, r] = w.start, x = bx(c), y = by(r);
+      places += `<rect x="${x + 6}" y="${y + 6}" width="${B - 12}" height="${B - 12}" rx="10" class="m-start"/><image href="assets/om/1F4CD.svg" x="${x + B / 2 - 30}" y="${y + 6}" width="60" height="60"/><text x="${x + B / 2}" y="${y + B - 14}" class="m-label you">You are here</text>`;
+    }
+    let names = "";
+    const st = w.streets || {};
+    // street names: either all streets (rows+1 / cols+1) or only the inner ones (rows-1 / cols-1)
+    const ho = (st.h || []).length <= w.rows - 1 ? 1 : 0, vo = (st.v || []).length <= w.cols - 1 ? 1 : 0;
+    (st.h || []).forEach((n, i) => { const r = i + ho; if (n) names += `<rect x="${S + 2}" y="${r * (B + S) + 5}" width="${n.length * 8.6 + 12}" height="${S - 10}" rx="6" class="m-sbg"/><text x="${S + 8}" y="${r * (B + S) + S / 2 + 5}" class="m-sname">${esc(n)}</text>`; });
+    (st.v || []).forEach((n, i) => { const c = i + vo; if (n) { const x = c * (B + S) + S / 2, y = S + 4; names += `<g transform="rotate(90 ${x} ${y})"><rect x="${x - 2}" y="${y - S / 2 + 5}" width="${n.length * 8.6 + 12}" height="${S - 10}" rx="6" class="m-sbg"/><text x="${x + 4}" y="${y + 5}" class="m-sname">${esc(n)}</text></g>`; } });
+    return `<svg class="map-svg${interactive && w.closable ? " closable" : ""}" viewBox="0 0 ${W} ${H}" role="img" aria-label="City map">${g}${lines}${seg}${names}${blocksS}${places}<g class="m-closed"></g></svg>`;
+  }
+  function sceneHTML(w) {
+    const bg = /\.(jpg|png)$/i.test(w.bg || "") ? `background-image:linear-gradient(rgba(0,40,70,.15),rgba(0,40,70,.15)),url('assets/photos/${w.bg}')` : `background:${w.bg || "#0E9AA7"}`;
+    return `<div class="scene" style="${bg}">${w.items.map(it => `<span class="si" style="left:${it.x}%;top:${it.y}%;width:${it.s || 10}%">${om(it.o)}${it.sym ? `<b>${esc(it.sym)}</b>` : ""}</span>`).join("")}</div>`;
+  }
+  function postcardHTML(w) {
+    return `<div class="w-post"><div class="pc-pick">${w.photos.map((f, i) => `<button class="pc-th${i ? "" : " on"}" data-pc="${esc(f)}">${photo(f)}</button>`).join("")}</div>
+      <div class="postcard"><div class="pc-img">${photo(w.photos[0])}</div><div class="pc-txt">${w.prompts.map(p => `<div class="pc-line" contenteditable="true" spellcheck="false" data-ph="${esc(p)}"></div>`).join("")}
+      <div class="pc-to"><div class="stamp-box">${om("1F4EE")}</div><span>To: my class</span></div></div></div>
+      <p class="hint">${om("1F4DD")} Pick a photo and write your lines. Nothing is saved. <button class="btn ghost sm" data-print>${om("1F5A8", "b")} Print</button></p></div>`;
+  }
+  function matchHTML(w) {
+    const sh = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
+    const idx = w.pairs.map((p, i) => i);
+    return `<div class="w-match"><div class="mcol pics">${sh(idx).map(i => `<button class="mp" data-i="${i}">${pic(w.pairs[i])}</button>`).join("")}</div>
+      <div class="mcol mean">${sh(idx).map(i => `<button class="mm" data-i="${i}">${esc(w.pairs[i].w)}</button>`).join("")}</div>
+      <p class="hint">Click a picture, then click its meaning. <button class="btn ghost sm" data-mreset>Start again</button></p></div>`;
+  }
+
+  /* ---------- stamp (module badge) ---------- */
+  function stampSVG(md, size = 160, empty = false) {
+    const id = "sp" + md.n + Math.random().toString(36).slice(2, 6);
+    const name = md.stamp.toUpperCase();
+    return `<svg class="stamp${empty ? " empty" : ""}" viewBox="0 0 200 200" width="${size}" height="${size}" aria-label="${esc(md.stamp)} stamp">
+      <defs><path id="${id}" d="M100,100 m-70,0 a70,70 0 1,1 140,0 a70,70 0 1,1 -140,0"/></defs>
+      <circle cx="100" cy="100" r="94" fill="${empty ? "none" : md.soft}" stroke="${md.color}" stroke-width="6" ${empty ? 'stroke-dasharray="10 8"' : ""}/>
+      <circle cx="100" cy="100" r="56" fill="none" stroke="${md.color}" stroke-width="3" ${empty ? 'stroke-dasharray="6 6"' : ""}/>
+      ${empty ? "" : `<text font-family="Fredoka, sans-serif" font-weight="700" font-size="19" letter-spacing="2" fill="${md.color}"><textPath href="#${id}" startOffset="50%" text-anchor="middle">${esc(name)} · ${esc(md.name.toUpperCase())}</textPath></text>
+      <image href="assets/om/${md.o}.svg" x="58" y="58" width="84" height="84"/>`}
+    </svg>`;
+  }
+
+  /* ---------- group switch ---------- */
+  function renderSwitch(show) {
+    const el = $("#gswitch");
+    el.hidden = !show;
+    el.innerHTML = Object.entries(SK.groups).map(([k, g]) => `<button class="${k === G ? "on" : ""}" data-g="${k}"><b>${g.name}</b><small>${g.ages}</small></button>`).join("");
+  }
+
+  /* ---------- views ---------- */
+  const PINS = [
+    { m: 1, name: "Santiago", lat: -33.45, lon: -70.67 }, { m: 1, name: "Mexico City", lat: 19.43, lon: -99.13 },
+    { m: 2, name: "London", lat: 51.51, lon: -0.13, pos: "up" }, { m: 2, name: "Paris", lat: 48.86, lon: 2.35, pos: "left" }, { m: 2, name: "Rome", lat: 41.9, lon: 12.5, pos: "right" },
+    { m: 3, name: "Marrakech", lat: 31.63, lon: -8.0 }, { m: 3, name: "Nairobi", lat: -1.29, lon: 36.82 },
+    { m: 4, name: "Seoul", lat: 37.57, lon: 126.98, pos: "left" }, { m: 4, name: "Tokyo", lat: 35.68, lon: 139.69, pos: "right" },
+    { m: 5, name: "Cairns", lat: -16.92, lon: 145.77 }, { m: 5, name: "Queenstown", lat: -45.03, lon: 168.66 },
+  ];
+  const xy = p => [(p.lon + 180) / 360 * 100, (90 - p.lat) / 180 * 100];
+
+  function viewHome() {
+    renderSwitch(true);
+    const route = PINS.map(xy);
+    const hasMap = !!SK.photos["world-map.jpg"];
+    app.innerHTML = `
+    <section class="hero"${SK.photos["home-cover.jpg"] ? ` style="background-image:linear-gradient(90deg,rgba(10,37,64,.92) 0%,rgba(10,37,64,.75) 45%,rgba(10,37,64,.15) 100%),url('assets/photos/home-cover.jpg')"` : ""}>
+      <div class="wrap hero-in">
+        <p class="kicker">${esc(SK.program.brand)}</p>
+        <h1>Around the <span>World</span></h1>
+        <p class="lead">Five continents, fifteen missions. Travel, talk and solve real challenges in English.</p>
+        <div class="chips"><span class="chip-i">${om("1F4C5")} ${esc(SK.program.dates)}</span><span class="chip-i">${om("1F552")} ${esc(SK.program.schedule)}</span>
+        <span class="chip-i">${om("1F4BB")} Google Meet</span><span class="chip-i">${om("1F5E3")} ${esc(SK.program.level)}</span></div>
+        <div class="hero-btns"><a class="btn big" href="${link("/c/" + nextClass())}">${om("2708", "b")} Class ${pad(nextClass())}: ${esc((mission(nextClass()) || {}).title || "")}</a>
+        <a class="btn ghost big" href="#/passport">${om("1F6C2", "b")} My passport</a></div>
+      </div>
+    </section>
+    <section class="wrap">
+      <div class="sec-h"><h2>${om("1F5FA", "h")} Our route</h2><p>Click a continent to see its missions.</p></div>
+      <div class="worldmap${hasMap ? "" : " nomap"}">
+        ${hasMap ? `<img src="assets/photos/world-map.jpg" alt="World map with the route of the course">` : ""}
+        <svg viewBox="0 0 100 50" preserveAspectRatio="none" class="route-line"><polyline points="${route.map(([x, y]) => `${x},${y / 2}`).join(" ")}"/></svg>
+        ${PINS.map(p => { const [x, y] = xy(p); const md = SK.modules[p.m - 1]; return `<a class="pin ${p.pos || ""}" href="${link("/m/" + p.m)}" style="left:${x}%;top:${y}%;--mc:${md.color}" title="${esc(p.name)}"><i></i><span>${esc(p.name)}</span></a>`; }).join("")}
+      </div>
+      <div class="mods">${SK.modules.map(md => modCard(md)).join("")}</div>
+    </section>
+    <section class="wrap">
+      <div class="sec-h"><h2>${om("23F1", "h")} One class, 120 minutes</h2><p>The same 8 steps every class.</p></div>
+      <ol class="flow">${SK.phases.map(p => `<li><span class="t">${p.time}</span>${om(p.o)}<b>${p.name}</b><small>${p.mins} min</small></li>`).join("")}</ol>
+    </section>`;
+  }
+  function nextClass() {
+    const now = new Date(), year = 2027;
+    const mon = { Jan: 0, Feb: 1 };
+    for (let i = 0; i < SK.dates.length; i++) {
+      const [, mo, d] = SK.dates[i].split(" ");
+      const dt = new Date(year, mon[mo], +d, 19, 0);
+      if (dt >= now) return i + 1;
+    }
+    return 15;
+  }
+  function modCard(md) {
+    const ms = allMissions().filter(m => m.module === md.n);
+    return `<article class="mod" style="${modVars(md)}">
+      <a class="mod-top" href="${link("/m/" + md.n)}">${SK.photos[md.cover] ? photo(md.cover, md.name) : `<span class="ph noimg">${om(md.o)}</span>`}
+        <span class="mod-n">Module ${md.n}</span><h3>${esc(md.name)}</h3><small>${esc(md.where)}</small></a>
+      <ul>${[1, 2, 3].map(k => { const n = (md.n - 1) * 3 + k, m = mission(n); return `<li><a href="${link("/c/" + n)}"><span class="cn">${pad(n)}</span><span class="ct">${m ? esc(m.title) : "Coming soon"}</span><small>${esc(SK.dates[n - 1])}</small></a></li>`; }).join("")}</ul>
+    </article>`;
+  }
+
+  function viewModule(n) {
+    renderSwitch(true);
+    const md = SK.modules[n - 1]; if (!md) return notFound();
+    app.innerHTML = `
+    <section class="mhead" style="${modVars(md)}">
+      ${SK.photos[md.cover] ? photo(md.cover, md.name, "bgimg") : ""}
+      <div class="wrap mhead-in">
+        <p class="crumbs"><a href="${link("/")}">Route</a> › Module ${md.n}</p>
+        <h1>${esc(md.name)}</h1>
+        <p class="lead">${esc(md.where)} · ${esc(md.theme)}</p>
+      </div>
+    </section>
+    <section class="wrap" style="${modVars(md)}">
+      <div class="stamp-row">${stampSVG(md, 150)}<div><p class="kicker">Module stamp</p><h2>${esc(md.stamp)}</h2><p class="crit">${om("2705")} ${esc(md.criterion)}</p><p class="es">${esc(md.stampEs)}: ${esc(md.criterionEs)}</p></div></div>
+      <div class="mlist">${[1, 2, 3].map(k => { const c = (md.n - 1) * 3 + k, m = mission(c); return m ? `
+        <a class="mcard" href="${link("/c/" + c)}">${photo(m.cover, m.title)}<div><span class="cn">Class ${pad(c)} · ${esc(SK.dates[c - 1])}</span><h3>${esc(m.title)}</h3><p>${esc(m.goal)}</p></div></a>` :
+        `<div class="mcard soon"><div><span class="cn">Class ${pad(c)}</span><h3>Coming soon</h3></div></div>`; }).join("")}</div>
+      <div class="pager">${n > 1 ? `<a class="btn ghost" href="${link("/m/" + (n - 1))}">← ${esc(SK.modules[n - 2].name)}</a>` : "<span></span>"}${n < 5 ? `<a class="btn" href="${link("/m/" + (n + 1))}">${esc(SK.modules[n].name)} →</a>` : ""}</div>
+    </section>`;
+  }
+
+  /* Mission presenter: one phase at a time */
+  function viewMission(n, phaseId) {
+    const m = mission(n); if (!m) return notFound();
+    renderSwitch(true);
+    const md = moduleOf(m);
+    const pi = Math.max(0, SK.phases.findIndex(p => p.id === phaseId));
+    const ph = SK.phases[pi];
+    const grp = SK.groups[G];
+    app.innerHTML = `
+    <section class="pres" style="${modVars(md)}">
+      <div class="pres-top wrap">
+        <a class="btn ghost sm" href="${link("/m/" + md.n)}">← ${esc(md.name)}</a>
+        <div class="ptitle"><span class="cn">Class ${pad(n)} · ${esc(SK.dates[n - 1])}</span><h1>${esc(m.title)}</h1></div>
+        <span class="sp"></span>
+        <a class="btn ghost sm" href="${link(`/c/${n}/cards`)}">${om("1F0CF", "b")} Cards</a>
+        <a class="btn ghost sm" href="${link(`/c/${n}/print`)}">${om("1F5A8", "b")} Print</a>
+        <a class="btn ghost sm" href="${link(`/c/${n}/guide`)}" target="_blank" rel="noopener">${om("1F4D8", "b")} Guía</a>
+      </div>
+      <ol class="phases wrap">${SK.phases.map((p, i) => `<li class="${i === pi ? "on" : i < pi ? "done" : ""}"><a href="${link(`/c/${n}/p/${p.id}`)}">${om(p.o)}<span><b>${p.name}</b><small>${p.time}</small></span></a></li>`).join("")}</ol>
+      <div class="stage wrap"><div class="stage-in" data-phase="${ph.id}">
+        <div class="stage-h"><span class="ph-chip">${om(ph.o)} ${ph.name} · ${ph.mins} min</span>${["practice", "mission", "share"].includes(ph.id) ? `<span class="g-chip">${grp.name} · ${grp.ages}</span>` : ""}</div>
+        ${phaseHTML(m, md, ph.id)}
+      </div></div>
+      <div class="pres-nav wrap">
+        ${pi > 0 ? `<a class="btn ghost" href="${link(`/c/${n}/p/${SK.phases[pi - 1].id}`)}">← ${SK.phases[pi - 1].name}</a>` : `<span></span>`}
+        <span class="keys">Keys ← → · F full screen</span>
+        ${pi < SK.phases.length - 1 ? `<a class="btn" href="${link(`/c/${n}/p/${SK.phases[pi + 1].id}`)}">${SK.phases[pi + 1].name} →</a>` : n < 15 ? `<a class="btn" href="${link("/c/" + (n + 1))}">Class ${pad(n + 1)} →</a>` : ""}
+      </div>
+    </section>`;
+    app.dataset.mission = n;
+    app.dataset.phase = ph.id;
+  }
+
+  function phaseHTML(m, md, id) {
+    const g = G;
+    switch (id) {
+      case "boarding": return `<div class="ph-board">
+        <div class="pb-l"><p class="kicker">${esc(md.name)} · ${esc(m.where)}</p><h2 class="bigq">${esc(m.boarding.question)}${spk(m.boarding.question)}</h2>
+        <div class="b-say"><span class="lbl">${om("1F5E3")} Answer</span>${m.boarding.frames.map(f => `<p class="bub a">${frame(f)}${spk(f)}</p>`).join("")}</div>
+        <div class="goal">${om("1F3AF")} <span><b>Today's mission:</b> ${esc(m.goal)}</span></div></div>
+        <div class="pb-r">${photo(m.boarding.img || m.cover, m.title, "round")}</div></div>`;
+      case "explore": return `<div class="ph-explore">${blocks(m.explore.blocks, m)}
+        <ol class="prompts">${m.explore.prompts.map(p => `<li>${esc(p)}${spk(p)}</li>`).join("")}</ol></div>`;
+      case "prepare": return `<div class="ph-prep">
+        <div class="pp-l"><h3>${om("1F5E3", "h")} Listen and repeat</h3>${modelHTML(m.prepare.model)}
+          <div class="lang"><h4>English for today</h4>${m.language.map(l => `<span class="lchip">${frame(l)}${spk(l)}</span>`).join("")}</div></div>
+        <div class="pp-r"><h3>${om("1F4DA", "h")} Word bank</h3>${wordsHTML(m.prepare.words)}
+          <h3>${om("2705", "h")} Check</h3><ul class="icq">${m.prepare.check.map(c => { const mm = c.match(/^(.*?)\s*\(([^)]*)\)\s*$/); return `<li><span>${esc(mm ? mm[1] : c)}</span>${mm ? `<button class="ans" data-reveal-inline="${esc(mm[2])}">?</button>` : ""}</li>`; }).join("")}</ul></div></div>`;
+      case "practice": return `<div class="ph-group">${blocks(m.practice[g].blocks, m)}</div>`;
+      case "break": return `<div class="ph-break"><h2>${om("2615", "xl")} Break time!</h2><p class="lead">Stand up. Drink some water. Look out of the window.</p>
+        ${widget("_break", { n: m.n, widgets: { _break: { type: "timer", minutes: 10 } } }, {})}
+        <ul class="moves"><li>${om("1F9CD")} Stand up</li><li>${om("1F4A7")} Drink water</li><li>${om("1F440")} Rest your eyes</li><li>${om("1F938")} Move!</li></ul></div>`;
+      case "mission": {
+        const mi = m.mission[g], cards = (mi.cards || []).map(id => m.cards[g].find(c => c.id === id)).filter(Boolean);
+        return `<div class="ph-mission"><div class="pm-l"><h2>${om("1F9ED", "h")} ${esc(mi.title)}</h2>${blocks(mi.blocks, m)}
+          <div class="done">${om("1F3C1")} <span><b>Mission complete when…</b> ${esc(mi.done)}</span></div></div>
+          <div class="pm-r"><h3>${om("1F0CF", "h")} Cards</h3><p class="small">Send each link in the Meet chat, or open and share.</p>
+          <ul class="clist">${cards.map((c, i) => `<li style="--cc:${CARD_COLORS[i % CARD_COLORS.length]}"><span class="role">${esc(c.role)}</span>
+            <button class="btn sm" data-copy="${esc(absLink(`/c/${m.n}/card/${c.id}`))}">${om("1F517", "b")} Copy link</button>
+            <a class="btn ghost sm" href="${link(`/c/${m.n}/card/${c.id}`)}" target="_blank" rel="noopener">Open</a></li>`).join("")}</ul>
+          <div class="b-level"><span class="lbl">${om("1F680")} Level up (A2)</span><ul>${m.levelUp.map(l => `<li>${esc(l)}${spk(l)}</li>`).join("")}</ul></div></div></div>`;
       }
-    }));
-  };
-  draw();
-};
-
-/* 7. Sentence builder */
-ENGINES.sentence = ctx => {
-  const list = ctx.s.phrases.filter(p => p.split(" ").length >= 2);
-  const rounds = list.length; const order = shuffle(list); let r = 0;
-  // chips: no capital letter on the first word (except I, I'm…) and no final . ! ? — they would give the answer away
-  const chipsOf = sent => {
-    const end = (sent.match(/[.!?]+$/) || [""])[0];
-    const words = sent.slice(0, sent.length - end.length).split(" ");
-    if (!/^I('|$)/.test(words[0]) && /^[A-Z][a-z]/.test(words[0])) words[0] = words[0][0].toLowerCase() + words[0].slice(1);
-    return { words, end };
-  };
-  const draw = () => {
-    const sent = order[r]; const { words, end } = chipsOf(sent);
-    let mix = shuffle(words.map((w, i) => ({ w, i }))); if (mix.length > 1 && mix.every((x, k) => x.i === k)) mix = mix.reverse();
-    ctx.board.innerHTML = `<div class="center"><div class="round">Sentence ${r + 1} / ${rounds}</div>
-      <div style="font-weight:800;color:#5B6B80;font-size:20px">Listen and put the words in order</div>
-      <div class="answer" id="ans"></div>
-      <div class="pool">${mix.map((x, k) => `<button class="lt w" data-k="${k}">${esc(x.w)}</button>`).join("")}</div>
-      <div class="row-btns"><button class="btn blue sm" id="hint">${om("1F50A", "b")} Listen</button><button class="btn ghost sm" style="color:var(--navy);border-color:#D7E3F1" id="undo">⌫ Undo</button></div></div>`;
-    const built = [];
-    const paint = (done) => {
-      $("#ans").innerHTML = done
-        ? `<span class="lt w">${esc(sent)}</span>`
-        : built.map(k => `<span class="lt w">${esc(mix[k].w)}</span>`).join("") + `<span class="endmark" title="${end === "?" ? "It's a question" : ""}">${esc(end)}</span>`;
-    };
-    paint();
-    $("#hint").addEventListener("click", () => say(sent));
-    $("#undo").addEventListener("click", () => { const k = built.pop(); if (k !== undefined) ctx.board.querySelector(`.pool [data-k="${k}"]`).classList.remove("used"); paint(); });
-    let tried = false;
-    ctx.board.querySelectorAll(".pool .lt").forEach(b => b.addEventListener("click", () => {
-      if (b.classList.contains("used")) return;
-      // immediate feedback: only the next word of the sentence goes in; a wrong word shakes
-      if (mix[+b.dataset.k].w !== words[built.length]) { b.classList.remove("bad"); void b.offsetWidth; b.classList.add("bad"); sfx.bad(); tried = true; return; }
-      b.classList.add("used"); built.push(+b.dataset.k); sfx.tick(); paint();
-      if (built.length === words.length) {
-        paint(true); $("#ans").classList.add("ok"); sfx.ok(); say(sent); if (!tried) ctx.add();
-        setTimeout(() => (++r < rounds ? draw() : ctx.end(rounds)), 1800);
+      case "share": return `<div class="ph-group">${blocks(m.share[g].blocks, m)}</div>`;
+      case "close": {
+        const last = m.n % 3 === 0;
+        return `<div class="ph-close"><div class="pc-l"><h2>${om("1F6C2", "h")} Passport time</h2>
+          <p class="can">${om("2705")} ${esc(m.close.can)}${spk(m.close.can)}</p>
+          <h3>Two useful expressions</h3>${m.close.recap.map(r => `<p class="bub a">${frame(r)}${spk(r)}</p>`).join("")}
+          <p class="small">Mark today's class in your passport.</p></div>
+          ${last ? `<div class="pc-r stamp-time">${stampSVG(md, 220)}<p class="kicker">Stamp time!</p><h3>${esc(md.stamp)}</h3><p>${esc(md.criterion)}</p></div>` :
+            `<div class="pc-r next">${(() => { const nx = mission(m.n + 1); return nx ? `<p class="kicker">Next class · ${esc(SK.dates[m.n])}</p>${photo(nx.cover, nx.title, "round")}<h3>${esc(nx.title)}</h3>` : ""; })()}</div>`}</div>`;
       }
-    }));
-  };
-  draw();
-};
+    }
+    return "";
+  }
 
-/* 8. Speaking wheel */
-ENGINES.wheel = ctx => {
-  const items = ctx.set === "extra" ? ctx.pool : pick(ctx.pool, Math.min(10, ctx.pool.length));
-  const N = items.length; const seg = 360 / N;
-  const cols = ["#0B5FBF", "#F5A000", "#2EC27E", "#E5484D", "#9D4EDD", "#1AA3EE", "#E85D04", "#2A9D8F", "#C9A227", "#3A0CA3", "#D00000", "#0096C7"];
-  const grad = items.map((_, i) => `${cols[i % cols.length]} ${i * seg}deg ${(i + 1) * seg}deg`).join(",");
-  const prompt = ctx.set === "extra" ? ctx.s.extra.prompt : "Spin and speak!";
-  // differentiation for mixed ages: Juniors (7–10) say the word, Captains (11–15) use the sentence frame
-  const frame = ctx.s.frame || ctx.s.phrases[0];
-  const model = ctx.set === "extra" ? "" : `<div class="frames"><span class="fj"><b>Junior</b> Say the word.</span><span class="fc"><b>Captain</b> ${esc(frame).replace(/___/g, '<u class="blank">&nbsp;?&nbsp;</u>')}</span></div>`;
-  ctx.board.innerHTML = `<div class="center">
-    <div style="font-weight:800;color:#5B6B80;font-size:20px">${esc(prompt)}</div>
-    <div class="wheel-wrap"><div class="pointer"></div>
-      <div class="wheel" id="wh" style="background:conic-gradient(${grad})">
-        ${items.map((it, i) => `<div class="lab" style="transform:rotate(${i * seg + seg / 2 - 90}deg)">${hasPic(it) ? pic(it) : `<span>${esc(it.w).slice(0, 16)}</span>`}</div>`).join("")}
-      </div><div class="hub"></div></div>
-    <div class="result" id="res">&nbsp;</div><div style="color:#5B6B80">${model}</div>
-    <div class="row-btns"><button class="btn" id="spin">${om("1F3A1", "b")} Spin!</button><button class="btn blue sm" id="pt" disabled>✓ Good answer +1</button></div></div>`;
-  let rot = 0, spins = 0, current = null;
-  $("#spin").addEventListener("click", () => {
-    const k = Math.floor(Math.random() * N);
-    rot += 360 * 5 + (360 - (k * seg + seg / 2)) - (rot % 360);
-    $("#wh").style.transform = `rotate(${rot}deg)`; $("#res").innerHTML = "&nbsp;"; $("#spin").disabled = true; $("#pt").disabled = true;
-    let t = 0; const iv = setInterval(() => { sfx.tick(); if (++t > 14) clearInterval(iv); }, 180);
-    setTimeout(() => {
-      current = items[k]; $("#res").innerHTML = `${hasPic(current) ? pic(current) : ""} ${esc(current.w)}`;
-      say(current.w); $("#spin").disabled = false; $("#pt").disabled = false; spins++;
-    }, 4100);
+  function viewCards(n) {
+    const m = mission(n); if (!m) return notFound();
+    renderSwitch(true);
+    const md = moduleOf(m);
+    const order = m.mission[G].cards;
+    app.innerHTML = `<section class="wrap page" style="${modVars(md)}">
+      <p class="crumbs"><a href="${link("/c/" + n)}">← Class ${pad(n)} · ${esc(m.title)}</a></p>
+      <h1>${om("1F0CF", "h")} Cards · ${esc(SK.groups[G].name)} (${esc(SK.groups[G].ages)})</h1>
+      <p class="lead">Copy a link and paste it in the Meet chat for one student. Each student sees only their card.</p>
+      <ul class="clist big">${order.map((id, i) => { const c = m.cards[G].find(x => x.id === id); return `<li style="--cc:${CARD_COLORS[i % CARD_COLORS.length]}"><span class="role">${esc(c.role)}</span>
+        <button class="btn sm" data-copy="${esc(absLink(`/c/${n}/card/${id}`))}">${om("1F517", "b")} Copy link</button>
+        <a class="btn ghost sm" href="${link(`/c/${n}/card/${id}`)}" target="_blank" rel="noopener">Open</a></li>`; }).join("")}</ul>
+      <p><a class="btn ghost" href="${link(`/c/${n}/print`)}">${om("1F5A8", "b")} Print or save as PDF</a></p></section>`;
+  }
+
+  /* Student card: big, simple, for phones and screen share */
+  function viewCard(n, id) {
+    const m = mission(n); if (!m) return notFound();
+    renderSwitch(false);
+    document.body.classList.add("cardmode");
+    const md = moduleOf(m);
+    let list = m.cards[G], c = list.find(x => x.id === id);
+    if (!c) { for (const g of Object.keys(SK.groups)) { const f = m.cards[g].find(x => x.id === id); if (f) { c = f; list = m.cards[g]; break; } } }
+    if (!c) return notFound();
+    const i = Math.max(0, (m.mission[G].cards || []).indexOf(id));
+    app.innerHTML = `<section class="scard" style="${modVars(md)};--cc:${CARD_COLORS[i % CARD_COLORS.length]}">
+      <header class="sc-h"><span class="cn">Class ${pad(n)} · ${esc(m.title)}</span><h1>${esc(c.role)}</h1></header>
+      <div class="sc-b">${blocks(c.blocks, m)}</div>
+      <footer class="sc-f">${om("1F512")} This is your card. Don't share your screen!</footer></section>`;
+  }
+
+  function viewPrint(n, both) {
+    const m = mission(n); if (!m) return notFound();
+    renderSwitch(true);
+    const md = moduleOf(m);
+    const groups = both ? Object.keys(SK.groups) : [G];
+    app.innerHTML = `<section class="wrap page printpage" style="${modVars(md)}">
+      <div class="noprint ptools"><a class="btn ghost sm" href="${link("/c/" + n)}">← Class ${pad(n)}</a>
+        <button class="btn" data-print>${om("1F5A8", "b")} Print or save as PDF</button>
+        <a class="btn ghost sm" href="${link(`/c/${n}/print${both ? "" : "/all"}`)}">${both ? "Only " + esc(SK.groups[G].name) : "Both groups"}</a></div>
+      <h1 class="pr-title">Class ${pad(n)} · ${esc(m.title)} <small>${esc(md.name)} · ${esc(SK.program.name)}</small></h1>
+      ${groups.map(g => `<h2 class="pr-g">${esc(SK.groups[g].name)} · ${esc(SK.groups[g].ages)} · ${esc(m.mission[g].title)}</h2>
+        <div class="pr-cards">${m.mission[g].cards.map((id, i) => { const c = m.cards[g].find(x => x.id === id); return `<article class="pcard" style="--cc:${CARD_COLORS[i % CARD_COLORS.length]}"><header><span>Class ${pad(n)} · ${esc(m.title)}</span><b>${esc(c.role)}</b></header>${blocks(c.blocks, m, { print: true })}</article>`; }).join("")}</div>`).join("")}
+      ${(m.print || []).map(p => `<article class="pcard tpl"><header><span>Class ${pad(n)} · ${esc(m.title)}</span><b>${esc(p.title)}</b></header>${blocks(p.blocks, m, { print: true })}</article>`).join("")}
+    </section>`;
+  }
+
+  /* Teacher guide (Spanish), printable */
+  function viewGuide(n) {
+    const m = mission(n); if (!m) return notFound();
+    renderSwitch(false);
+    const md = moduleOf(m), gd = m.guide, P = gd.phases;
+    const row = (p, a, b) => `<tr><td class="tm">${p.time}<small>${p.mins} min</small></td><td class="fz">${esc(p.es)}</td>${b === undefined ? `<td colspan="2">${esc(a)}</td>` : `<td>${esc(a)}</td><td>${esc(b)}</td>`}</tr>`;
+    const ph = id => SK.phases.find(p => p.id === id);
+    const cardsOf = g => m.mission[g].cards.map(id => (m.cards[g].find(c => c.id === id) || {}).role).join(", ");
+    app.innerHTML = `<section class="wrap page guide" style="${modVars(md)}" lang="es">
+      <div class="noprint ptools"><a class="btn ghost sm" href="${link("/c/" + n)}">← Volver a la clase</a><button class="btn" data-print>${om("1F5A8", "b")} Imprimir guía</button></div>
+      <p class="kicker">Guía docente · Módulo ${md.n} ${esc(md.es)} · ${esc(SK.dates[n - 1])}</p>
+      <h1>Clase ${pad(n)}: ${esc(m.title)}</h1>
+      <div class="g-top"><p><b>Objetivo oral.</b> ${esc(m.goalEs)}</p><p><b>Inglés en uso.</b> ${m.language.map(esc).join(" / ")}</p>
+      <p><b>Antes de clase.</b> ${esc(gd.prep)}</p></div>
+      <table class="gtab"><thead><tr><th>Hora</th><th>Fase</th><th>Hasta 11 años (Explorers)</th><th>12 años o más (Voyagers)</th></tr></thead><tbody>
+        ${row(ph("boarding"), P.boarding)}${row(ph("explore"), P.explore)}${row(ph("prepare"), P.prepare)}
+        ${row(ph("practice"), P.practice.explorers, P.practice.voyagers)}
+        ${row(ph("break"), "Descanso fuera de pantalla. Muestra el temporizador de 10 minutos.")}
+        ${row(ph("mission"), `${m.mission.explorers.title}: ${P.mission.explorers} Tarjetas: ${cardsOf("explorers")}.`, `${m.mission.voyagers.title}: ${P.mission.voyagers} Tarjetas: ${cardsOf("voyagers")}.`)}
+        ${row(ph("share"), P.share)}${row(ph("close"), P.close + (n % 3 === 0 ? ` Sello del módulo «${md.stampEs}»: ${md.criterionEs}` : ""))}
+      </tbody></table>
+      <div class="g-cols">
+        <div><h3>Apoyos A1</h3><p>Imágenes, banco de palabras y frases incompletas en cada tarjeta. Tiempo breve para ensayar.</p><p class="words-es">${m.prepare.words.map(w => esc(w.w)).join(" · ")}</p></div>
+        <div><h3>Extensión A2 (Level up)</h3><ul>${m.levelUp.map(l => `<li>${esc(l)}</li>`).join("")}</ul></div>
+        <div><h3>Qué observar</h3><ul>${gd.watch.map(w => `<li>${esc(w)}</li>`).join("")}</ul></div>
+        <div><h3>Sin portal</h3><p>${esc(gd.noPortal)}</p></div>
+      </div>
+      <div class="g-rules"><h3>Recordatorios de cada clase</h3><ul>
+        <li>No cortes una intervención por errores menores. Al cierre, retoma dos expresiones útiles sin nombrar errores individuales y da una segunda oportunidad para usarlas.</li>
+        <li>Cambia quién habla primero en cada ronda. Sin subgrupos, haz turnos en la sala principal mientras los demás preparan su respuesta.</li>
+        <li>Si falla el micrófono, permite señalar o escribir una palabra en el chat y recupera la intervención oral cuando sea posible.</li>
+        <li>El sello se valida en vivo con una frase concreta (por ejemplo: «Diste dos indicaciones y tu compañero llegó»). El portal no guarda logros.</li>
+      </ul></div></section>`;
+  }
+
+  function viewPassport() {
+    renderSwitch(false);
+    app.innerHTML = `<section class="wrap page passport-page">
+      <div class="noprint ptools"><a class="btn ghost sm" href="${link("/")}">← Route</a><button class="btn" data-print>${om("1F5A8", "b")} Print or save as PDF</button>
+      <p class="small">Print it or copy it into your notebook and draw it. Nothing is saved on the website.</p></div>
+      <article class="pp-cover">
+        <div><p class="kicker">${esc(SK.program.brand)}</p><h1>PASSPORT</h1><h2>Around the World</h2></div>
+        <div class="pp-id"><div class="ph-box">${om("1F642")}<small>Draw yourself</small></div>
+          <div class="pp-f"><div class="fl"><span>Name:</span><i></i></div><div class="fl"><span>I'm from:</span><i></i></div><div class="fl"><span>I'd like to visit:</span><i></i></div></div></div>
+      </article>
+      <article class="pp-stamps">${SK.modules.map(md => `<div class="pp-st" style="${modVars(md)}">${stampSVG(md, 120, true)}<div><small class="kicker">Module ${md.n} · ${esc(md.name)}</small><b>${esc(md.stamp)}</b><p>${esc(md.criterion)}</p></div></div>`).join("")}</article>
+      <article class="pp-log"><h3>${om("1F4D2", "h")} Travel log</h3><table><tbody>${allMissions().map(m => `<tr><td class="cn">${pad(m.n)}</td><td><b>${esc(m.title)}</b><br><small>${esc(m.close.can)}</small></td><td class="ok"><i></i></td></tr>`).join("") ||
+        Array.from({ length: 15 }, (_, i) => `<tr><td class="cn">${pad(i + 1)}</td><td></td><td class="ok"><i></i></td></tr>`).join("")}</tbody></table></article>
+    </section>`;
+  }
+
+  function viewHow() {
+    renderSwitch(false);
+    app.innerHTML = `<section class="wrap page guide" lang="es">
+      <p class="kicker">Guía docente</p><h1>Cómo usar Around the World en Google Meet</h1>
+      <div class="g-cols two">
+        <div><h3>${om("1F4AC", "h")} Enfoque comunicativo</h3><p>La profe modela frases breves y reparte información distinta: un niño tiene el mapa y otro el destino. Para completar el reto tienen que preguntarse algo y usar la respuesta. Se ensaya, se hace la misión y se repite con otro rol.</p>
+          <p><b>A1:</b> imágenes, banco de palabras, frases incompletas y poco tiempo para ensayar. <b>A2:</b> menos apoyos y un paso más (pedir aclaración, comparar, explicar con <i>because</i>), en el recuadro <b>Level up</b>.</p></div>
+        <div><h3>${om("1F465", "h")} Dos grupos en paralelo</h3><p><b>Explorers (hasta 11):</b> rondas cortas, consignas de un paso, tarjetas visuales y turnos señalados. Pueden señalar primero y luego decir la frase.</p>
+          <p><b>Voyagers (12+):</b> roles rotativos y problemas con restricciones. Deciden en equipo y dan el motivo. Elige tu grupo arriba a la derecha: el enlace de la clase y de las tarjetas lo recuerda.</p></div>
+        <div><h3>${om("1F5A5", "h")} En la clase</h3><ol><li>Comparte la pestaña de la clase y avanza por las 8 fases con las flechas del teclado.</li><li>En <b>Mission</b>, copia el enlace de cada tarjeta y pégalo en el chat de Meet (o en el chat de cada subgrupo).</li><li>Abre la <b>Guía</b> de la clase en otra pestaña o en tu teléfono: está en español y se imprime.</li><li>Si no hay portal, usa <b>Print</b>: todas las tarjetas en PDF.</li></ol></div>
+        <div><h3>${om("1F6C2", "h")} Pasaporte, sin ranking</h3><p>Cada estudiante imprime o dibuja su pasaporte. Marca el sello cuando muestra el logro del módulo en vivo. Los sellos premian acciones observables (preguntar, escuchar, explicar, llegar a un acuerdo), no la rapidez ni los aciertos. Si alguien falta, lo demuestra oralmente en otra clase.</p></div>
+        <div><h3>${om("1F399", "h")} Turnos en Meet</h3><p>Roles de viajero, guía u observador: cambia quién habla primero en cada ronda. Sin subgrupos, haz turnos en la sala principal. Si falla el micrófono, permite señalar o escribir una palabra en el chat. No cortes por errores menores; al cierre retoma dos expresiones útiles.</p></div>
+        <div><h3>${om("1F512", "h")} Privacidad</h3><p>Sin registro, perfiles, puntajes ni progreso guardado. No publiques nombres, fotos, grabaciones ni enlaces de Meet. El éxito se verifica en la conversación, no en el portal.</p></div>
+      </div>
+      <h3>Las 8 fases de cada clase (17:00–19:00)</h3>
+      <table class="gtab"><tbody>${SK.phases.map(p => `<tr><td class="tm">${p.time}<small>${p.mins} min</small></td><td class="fz">${esc(p.es)}</td><td>${esc({ boarding: "Saludo y pregunta de viaje para que todos entren al tema.", explore: "Foto o mapa real del lugar: observar, anticipar y comparar.", prepare: "Modelar pocas expresiones, probarlas y verificar la consigna.", practice: "Rondas breves en parejas o tríos. Cambiar los roles.", break: "Descanso fuera de pantalla.", mission: "Resolver el reto cooperativo con información repartida (tarjetas A/B).", share: "Mostrar lo creado, contestar una pregunta y probar una mejora.", close: "Reconocer lo logrado y marcar el avance en el pasaporte." }[p.id])}</td></tr>`).join("")}</tbody></table>
+    </section>`;
+  }
+
+  function viewCredits() {
+    renderSwitch(false);
+    const byFile = Object.entries(SK.photos);
+    app.innerHTML = `<section class="wrap page credits">
+      <h1>Credits</h1>
+      <h3>Photos · Wikimedia Commons</h3>
+      <ul class="cred">${byFile.map(([f, c]) => `<li>${photo(f, c.title)}<div><b>${esc(c.title)}</b><br>${esc(c.author)} · ${c.licenseUrl ? `<a href="${esc(c.licenseUrl)}" target="_blank" rel="noopener">${esc(c.license)}</a>` : esc(c.license)} · <a href="${esc(c.source)}" target="_blank" rel="noopener">source</a></div></li>`).join("")}</ul>
+      <h3>Icons</h3><p>OpenMoji, the open-source emoji and icon project · <a href="https://openmoji.org/" target="_blank" rel="noopener">openmoji.org</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a> (<a href="assets/om/LICENSE.txt" target="_blank">license</a>)</p>
+      <h3>Fonts</h3><p>Fredoka and Nunito · Google Fonts · SIL Open Font License</p>
+      <p class="small">Around the World is an original program by TRONWELL for Summer Kids 2027. No personal data is collected.</p></section>`;
+  }
+
+  function notFound() { renderSwitch(false); app.innerHTML = `<section class="wrap page"><h1>Not found</h1><p><a class="btn" href="#/">Go to the route</a></p></section>`; }
+
+  /* ---------- router ---------- */
+  function router() {
+    const { parts } = parse();
+    document.body.classList.remove("cardmode");
+    delete app.dataset.mission; delete app.dataset.phase;
+    const [a, b, c, d] = parts;
+    if (!a) viewHome();
+    else if (a === "m") viewModule(+b);
+    else if (a === "c" && !c) viewMission(+b, "boarding");
+    else if (a === "c" && c === "p") viewMission(+b, d);
+    else if (a === "c" && c === "card") viewCard(+b, d);
+    else if (a === "c" && c === "cards") viewCards(+b);
+    else if (a === "c" && c === "print") viewPrint(+b, d === "all");
+    else if (a === "c" && c === "guide") viewGuide(+b);
+    else if (a === "passport") viewPassport();
+    else if (a === "how") viewHow();
+    else if (a === "credits") viewCredits();
+    else notFound();
+    $$("#nav a").forEach(x => x.classList.toggle("on", x.dataset.nav === ({ "": "home", m: "home", c: "home" }[a || ""] ?? a)));
+    $$("#nav a").forEach(x => { const base = x.getAttribute("href").split("?")[0]; x.setAttribute("href", link(base.slice(1))); });
+    window.scrollTo(0, 0);
+    stopTimers();
+  }
+  window.addEventListener("hashchange", router);
+
+  /* ---------- interactions ---------- */
+  const timers = new Set();
+  function stopTimers() { timers.forEach(t => clearInterval(t)); timers.clear(); }
+  function beep() { try { const a = new (window.AudioContext || window.webkitAudioContext)(); [0, .25, .5].forEach(d => { const o = a.createOscillator(), g = a.createGain(); o.frequency.value = 880; o.connect(g); g.connect(a.destination); g.gain.setValueAtTime(.15, a.currentTime + d); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + d + .2); o.start(a.currentTime + d); o.stop(a.currentTime + d + .22); }); } catch (e) { } }
+  function toast(msg) { let t = $("#toast"); if (!t) { t = document.createElement("div"); t.id = "toast"; document.body.appendChild(t); } t.textContent = msg; t.className = "show"; clearTimeout(t._h); t._h = setTimeout(() => t.className = "", 1800); }
+
+  document.addEventListener("click", e => {
+    const t = e.target;
+    const sayB = t.closest("[data-say]"); if (sayB) { speak(sayB.dataset.say); return; }
+    const gB = t.closest("#gswitch [data-g]");
+    if (gB) { const { parts } = parse(); G = gB.dataset.g; location.hash = link("/" + parts.join("/")); return; }
+    if (t.closest("[data-playall]")) { const ls = $$(".ml .t", t.closest(".b-model")).map(x => x.textContent); speechSynthesis.cancel(); ls.forEach(l => { const u = new SpeechSynthesisUtterance(l); u.lang = "en-US"; if (voice) u.voice = voice; u.rate = .88; speechSynthesis.speak(u); }); return; }
+    const rv = t.closest("[data-reveal]"); if (rv) { const h = rv.nextElementSibling; h.hidden = !h.hidden; rv.classList.toggle("open", !h.hidden); return; }
+    const ri = t.closest("[data-reveal-inline]"); if (ri) { ri.textContent = ri.dataset.revealInline; ri.classList.add("shown"); return; }
+    const cp = t.closest("[data-copy]"); if (cp) { (navigator.clipboard ? navigator.clipboard.writeText(cp.dataset.copy) : Promise.reject()).then(() => toast("Link copied. Paste it in the Meet chat."), () => prompt("Copy this link:", cp.dataset.copy)); return; }
+    if (t.closest("[data-print]")) { window.print(); return; }
+    // timer
+    const tb = t.closest(".w-timer [data-t]");
+    if (tb) {
+      const w = tb.closest(".w-timer"), total = Math.round(+w.dataset.min * 60);
+      if (tb.dataset.t === "reset") { clearInterval(w._iv); timers.delete(w._iv); w._left = total; w._run = false; paintTimer(w, total); $("[data-t=go]", w).textContent = "Start"; return; }
+      if (w._run) { clearInterval(w._iv); timers.delete(w._iv); w._run = false; tb.textContent = "Start"; return; }
+      w._left = w._left ?? total; w._run = true; tb.textContent = "Pause";
+      w._iv = setInterval(() => { w._left--; paintTimer(w, total); if (w._left <= 0) { clearInterval(w._iv); timers.delete(w._iv); w._run = false; tb.textContent = "Start"; w._left = total; beep(); w.classList.add("ding"); setTimeout(() => w.classList.remove("ding"), 2500); } }, 1000);
+      timers.add(w._iv); return;
+    }
+    // draw a card
+    const db = t.closest("[data-draw]");
+    if (db) {
+      const w = db.closest(".w-draw"), cards = JSON.parse(w.dataset.w);
+      let i; do { i = Math.floor(Math.random() * cards.length); } while (cards.length > 1 && i === w._last);
+      w._last = i; const c = cards[i], box = $(".dcard", w);
+      box.className = "dcard flip"; box.innerHTML = `${pic(c, "dpic")}<b>${esc(c.w)}</b>${spk(c.w)}`;
+      setTimeout(() => box.classList.remove("flip"), 450); return;
+    }
+    // postcard photo
+    const pc = t.closest("[data-pc]");
+    if (pc) { const w = pc.closest(".w-post"); $$(".pc-th", w).forEach(x => x.classList.toggle("on", x === pc)); $(".pc-img img", w).src = "assets/photos/" + pc.dataset.pc; return; }
+    // match
+    const mp = t.closest(".w-match .mp, .w-match .mm");
+    if (mp && !mp.classList.contains("ok")) {
+      const w = mp.closest(".w-match"), isPic = mp.classList.contains("mp");
+      $$(isPic ? ".mp" : ".mm", w).forEach(x => x.classList.toggle("sel", x === mp && !x.classList.contains("sel")));
+      const a = $(".mp.sel", w), b = $(".mm.sel", w);
+      if (a && b) {
+        if (a.dataset.i === b.dataset.i) { a.className = "mp ok"; b.className = "mm ok"; speak(b.textContent); if (!$$(".mp:not(.ok)", w).length) toast("Great job! All matched."); }
+        else { [a, b].forEach(x => { x.classList.remove("sel"); x.classList.add("no"); setTimeout(() => x.classList.remove("no"), 500); }); }
+      }
+      return;
+    }
+    if (t.closest("[data-mreset]")) { const w = t.closest(".w-match"); $$(".mp,.mm", w).forEach(x => x.className = x.classList.contains("mp") ? "mp" : "mm"); return; }
+    // map: close / open street
+    const sg = t.closest(".map-svg.closable .m-seg");
+    if (sg) { sg.classList.toggle("closed"); return; }
   });
-  $("#pt").addEventListener("click", () => { ctx.add(); sfx.ok(); $("#pt").disabled = true; });
-};
-
-/* ===================== teacher tools ===================== */
-function viewTools() {
-  const t = teams(); const names = store.get("names", "");
-  app().innerHTML = `<div class="stage"><div class="wrap">
-    <div class="ghead"><h1>${om("1F9F0", "h1")} Teacher tools</h1><span class="sp"></span><button class="btn ghost sm" id="fs">⛶ Full screen</button></div>
-    <div class="tools">
-      <div class="panel"><h3>${om("1F3C6", "h")} Team score</h3><div class="team-score">
-        ${["tick", "tock"].map(k => `<div class="tbox ${k}"><div style="font-family:var(--fh);font-size:20px">${teamIcon(k)} ${k === "tick" ? "Team Tick" : "Team Tock"}</div>
-          <div class="n" id="n-${k}">${t[k]}</div><div class="b">
-          <button data-k="${k}" data-v="1">+1</button><button data-k="${k}" data-v="3">+3</button><button data-k="${k}" data-v="5">+5</button><button data-k="${k}" data-v="-1">−1</button></div></div>`).join("")}
-        </div><div class="row-btns" style="margin-top:12px"><button class="btn ghost sm" id="rst">Reset score</button></div></div>
-
-      <div class="panel"><h3>${om("23F1", "h")} Timer</h3><div class="timer" id="tm">01:00</div>
-        <div class="row-btns"><button class="btn ghost sm" data-s="30">0:30</button><button class="btn ghost sm" data-s="60">1:00</button><button class="btn ghost sm" data-s="120">2:00</button>
-          <button class="btn ghost sm" data-s="180">3:00</button><button class="btn ghost sm" data-s="300">5:00</button></div>
-        <div class="row-btns" style="margin-top:10px"><button class="btn sm" id="go">Start</button><button class="btn ghost sm" id="pa">Pause</button></div></div>
-
-      <div class="panel"><h3>${om("1F3B2", "h")} Random student</h3><p class="muted" style="margin-top:0">One name per line (saved only on this computer).</p>
-        <textarea id="names" placeholder="Ana&#10;Benja&#10;Sofi">${esc(names)}</textarea>
-        <div class="picked" id="pk">&nbsp;</div><div class="row-btns"><button class="btn sm" id="pick">Pick a student</button></div></div>
-
-      <div class="panel"><h3>${om("1F48E", "h")} Crystals</h3><p class="muted" style="margin-top:0">Click to unlock or lock a crystal.</p>
-        <div class="machine" style="grid-template-columns:repeat(5,1fr)">${SESSIONS.map(s => `<button class="slot ${crystals().includes(s.n) ? "on" : "off"} ${s.n === 15 ? "white" : ""}" data-c="${s.n}">${gemHTML(s)}<small>${s.n}</small></button>`).join("")}</div>
-        <div class="row-btns" style="margin-top:14px"><button class="btn ghost sm" id="rc">Reset crystals</button></div></div>
-    </div></div></div>`;
-
-  app().querySelectorAll("[data-k]").forEach(b => b.addEventListener("click", () => {
-    addPoints(b.dataset.k, +b.dataset.v); $("#n-" + b.dataset.k).textContent = teams()[b.dataset.k]; if (+b.dataset.v > 0) sfx.ok();
-  }));
-  $("#rst").addEventListener("click", () => { if (confirmReset("score")) { store.set("teams", { tick: 0, tock: 0 }); renderMiniScore(); viewTools(); } });
-  $("#fs").addEventListener("click", () => { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.(); });
-
-  let left = 60, iv = null;
-  const show = () => { const m = Math.floor(left / 60), s = left % 60; $("#tm").textContent = `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`; };
-  app().querySelectorAll("[data-s]").forEach(b => b.addEventListener("click", () => { clearInterval(iv); iv = null; left = +b.dataset.s; $("#tm").classList.remove("end"); show(); }));
-  $("#go").addEventListener("click", () => { if (iv || left <= 0) return; $("#tm").classList.remove("end");
-    iv = setInterval(() => { left--; show(); if (left <= 5 && left > 0) sfx.tick(); if (left <= 0) { clearInterval(iv); iv = null; $("#tm").classList.add("end"); sfx.win(); } }, 1000); });
-  $("#pa").addEventListener("click", () => { clearInterval(iv); iv = null; });
-  TOOL_TIMER = () => clearInterval(iv);
-
-  $("#names").addEventListener("input", e => store.set("names", e.target.value));
-  $("#pick").addEventListener("click", () => {
-    const list = $("#names").value.split("\n").map(x => x.trim()).filter(Boolean); if (!list.length) return toast("Write the names first");
-    let k = 0; const iv2 = setInterval(() => { $("#pk").textContent = list[Math.floor(Math.random() * list.length)]; sfx.tick();
-      if (++k > 14) { clearInterval(iv2); sfx.win(); } }, 90);
+  function paintTimer(w, total) {
+    const left = Math.max(0, w._left), fg = $(".fg", w);
+    $("b", w).textContent = `${pad(Math.floor(left / 60))}:${pad(left % 60)}`;
+    const C = 2 * Math.PI * 52; fg.style.strokeDasharray = C; fg.style.strokeDashoffset = C * (1 - left / total);
+    w.classList.toggle("last", left <= 10 && left > 0);
+  }
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("[contenteditable], input, textarea")) return;
+    const n = +app.dataset.mission, ph = app.dataset.phase;
+    if (!n || !ph) return;
+    const i = SK.phases.findIndex(p => p.id === ph);
+    if (e.key === "ArrowRight" && i < SK.phases.length - 1) location.hash = link(`/c/${n}/p/${SK.phases[i + 1].id}`);
+    if (e.key === "ArrowLeft" && i > 0) location.hash = link(`/c/${n}/p/${SK.phases[i - 1].id}`);
+    if (e.key.toLowerCase() === "f") { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => { }); }
   });
-  app().querySelectorAll("[data-c]").forEach(b => b.addEventListener("click", () => {
-    const on = toggleCrystal(+b.dataset.c); b.classList.toggle("on", on); b.classList.toggle("off", !on);
-    if (on) { b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop"); }
-  }));
-  $("#rc").addEventListener("click", () => { if (confirmReset("crystals")) { store.set("crystals", []); viewTools(); } });
-}
-let TOOL_TIMER = null;
-function confirmReset(what) {
-  // Inline two-click confirmation (no browser dialogs)
-  const k = "rst-" + what; if (confirmReset[k]) { confirmReset[k] = false; return true; }
-  confirmReset[k] = true; toast("Click again to confirm"); setTimeout(() => confirmReset[k] = false, 2500); return false;
-}
 
-/* ===================== credits ===================== */
-function viewCredits() {
-  app().innerHTML = `<div class="stage"><div class="wrap"><div class="ghead"><h1>Credits</h1></div>
-    <div class="panel credits"><h3>Photos (Wikimedia Commons)</h3><ul>
-      ${CREDITS.map(c => `<li><b>${esc(c.what)}</b> · ${esc(c.author)} · ${esc(c.license)} · <a href="${c.url}" target="_blank" rel="noopener">source</a></li>`).join("")}</ul>
-      <h3 style="margin-top:18px">Clipart</h3><ul><li>Icons by <a href="https://openmoji.org/" target="_blank" rel="noopener">OpenMoji</a>, the open-source emoji and icon project · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a> (<a href="assets/om/LICENSE.txt" target="_blank">license text</a>)</li><li>Characters, dinosaurs, crystals and team badges: original drawings by TRONWELL for Time Travelers · shared under CC BY-SA 4.0</li></ul>
-      <h3 style="margin-top:18px">Fonts</h3><ul><li>Fredoka and Nunito · Google Fonts · SIL Open Font License</li></ul>
-      <p class="muted">Time Travelers is an original program by TRONWELL for Summer Kids 2027.</p></div></div></div>`;
-}
-
-/* ===================== router ===================== */
-function route() {
-  if (TOOL_TIMER) { TOOL_TIMER(); TOOL_TIMER = null; }
-  if ("speechSynthesis" in window) speechSynthesis.cancel();
-  const h = location.hash.replace(/^#\/?/, "").split("/");
-  document.querySelectorAll(".nav a").forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#/" + (h[0] || "")));
-  if (h[0] === "m") viewMission(+h[1]);
-  else if (h[0] === "s") viewSession(+h[1]);
-  else if (h[0] === "g") viewGame(h[1], +h[2], h[3]);
-  else if (h[0] === "tools") viewTools();
-  else if (h[0] === "credits") viewCredits();
-  else viewHome();
-  window.scrollTo(0, 0); renderMiniScore();
-}
-window.addEventListener("hashchange", route);
-document.addEventListener("DOMContentLoaded", route);
+  router();
 })();

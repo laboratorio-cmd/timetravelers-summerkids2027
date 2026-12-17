@@ -1,0 +1,5 @@
+/* Shared photo credits (Wikimedia Commons): module 5 cover, home cover and the world map.
+   world-map.jpg is an equirectangular (2:1) NASA Blue Marble map: x = (lon + 180) / 360, y = (90 - lat) / 180. */
+SK.photo("m5-cover.jpg", {"title":"Sydney Opera House and Harbour Bridge, southeast view 20230224 1","author":"DXR","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0","source":"https://commons.wikimedia.org/wiki/File:Sydney_Opera_House_and_Harbour_Bridge,_southeast_view_20230224_1.jpg"});
+SK.photo("world-map.jpg", {"title":"Whole world - land and oceans","author":"NASA Earth Observatory (NASA Goddard Space Flight Center)","license":"Public domain","licenseUrl":"","source":"https://commons.wikimedia.org/wiki/File:Whole_world_-_land_and_oceans.jpg"});
+SK.photo("home-cover.jpg", {"title":"Airplane wing sky and clouds","author":"Tobias1984","license":"CC BY-SA 3.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/3.0","source":"https://commons.wikimedia.org/wiki/File:Airplane_wing_sky_and_clouds.jpg"});
