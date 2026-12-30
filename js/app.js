@@ -658,7 +658,8 @@
     else if (a === "credits") viewCredits();
     else notFound();
     $$("#nav a").forEach(x => x.classList.toggle("on", x.dataset.nav === ({ "": "home", m: "home", c: "home" }[a || ""] ?? a)));
-    $$("#nav a").forEach(x => { const base = x.getAttribute("href").split("?")[0]; x.setAttribute("href", link(base.slice(1))); });
+    $$("#nav a[data-nav]").forEach(x => { const base = x.getAttribute("href").split("?")[0]; x.setAttribute("href", link(base.slice(1))); });
+    $("#navBooklet").href = `booklet-${G}.html`;
     window.scrollTo(0, 0);
     stopTimers();
   }
