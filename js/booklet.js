@@ -14,20 +14,6 @@
   try { const x = JSON.parse(localStorage.getItem(KEY) || "null"); if (x && x.f) S = { f: {}, ex: {}, done: {}, draw: {}, ...x }; } catch (e) { canSave = false; }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); canSave = true; } catch (e) { canSave = false; } const n = $("#nosave"); if (n) n.hidden = canSave; }
 
-  /* ---------- audio (en-US, second click slower) ---------- */
-  let voice = null, last = "", lastAt = 0;
-  const hasTTS = "speechSynthesis" in window;
-  function pick() { const v = speechSynthesis.getVoices().filter(x => /^en[-_]US/i.test(x.lang)); voice = v.find(x => /Aria|Jenny|Samantha|Google US English|Zira/i.test(x.name)) || v[0] || null; }
-  if (hasTTS) { pick(); speechSynthesis.onvoiceschanged = pick; }
-  function speak(t) {
-    if (!hasTTS) return;
-    t = t.replace(/\*\*[^*]+:\*\*/g, " ").replace(/\*\*/g, "").replace(/…|_{2,}/g, " ").replace(/\s+/g, " ").trim();
-    const slow = t === last && Date.now() - lastAt < 8000; last = t; lastAt = Date.now();
-    speechSynthesis.cancel();
-    (t.match(/[^.!?]+[.!?]*/g) || [t]).forEach(p => { if (!p.trim()) return; const u = new SpeechSynthesisUtterance(p.trim()); u.lang = "en-US"; if (voice) u.voice = voice; u.rate = slow ? .62 : .88; speechSynthesis.speak(u); });
-  }
-  const spk = t => hasTTS ? `<button type="button" class="spk" data-say="${esc(t)}" aria-label="Listen" title="Listen (click twice: slower)">${ic("1F50A")}</button>` : "";
-
   /* ---------- exercises ---------- */
   const cls = n => B.classes[n - 1], modOf = c => B.modules[c.mod - 1];
   const vars = d => `--mc:${d.color};--ms:${d.soft};--md:${d.dark}`;
@@ -72,7 +58,7 @@
       const v = s.v[k] || [], full = v.length === x.t.length, ok = full && [x.a, ...(x.alt || [])].includes(v.map(q => x.t[q]).join(" "));
       return `<li><div class="bk-line${s.c && v.length ? (ok ? " ok" : " no") : ""}">${v.map((q, p) => `<button type="button" class="bk-chip" data-tk="${k}:off:${p}">${esc(x.t[q])}</button>`).join("") || '<em>Tap the words in order.</em>'}</div><div class="bk-bank">${x.t.map((w, q) => v.includes(q) ? `<span class="bk-chip gone" aria-hidden="true">${esc(w)}</span>` : `<button type="button" class="bk-chip" data-tk="${k}:on:${q}">${esc(w)}</button>`).join("")}</div></li>`; }).join("")}</ol>`;
     if (e.k === "sort") return bank(n, i, e) + `<div class="bk-sort">${e.cols.map((c, ci) => `<div data-col="${ci}" role="button" tabindex="0" aria-label="${esc(c)}"><b>${esc(c)}</b><p>${e.items.map((x, q) => s.v[q] === ci ? chip(n, i, q, x.w, e, s.c ? (x.c === ci ? " ok" : " no") : "") : "").join("")}</p></div>`).join("")}</div>`;
-    if (e.k === "read") return `<div class="bk-read"><h4>${esc(e.title)}${e.text ? spk(e.text.join(" ")) : ""}</h4>${e.strip ? strip(e.strip) : ""}${(e.text || []).map(p => `<p>${md(p)}</p>`).join("")}${e.table ? table(e.table) : ""}</div>` +
+    if (e.k === "read") return `<div class="bk-read"><h4>${esc(e.title)}</h4>${e.strip ? strip(e.strip) : ""}${(e.text || []).map(p => `<p>${md(p)}</p>`).join("")}${e.table ? table(e.table) : ""}</div>` +
       (e.tf ? `<ol class="bk-q tf">${e.tf.map(([q, a], k) => `<li><span>${esc(q)}</span><span class="bk-ops">${opt(n, i, k, 0, "True", a)}${opt(n, i, k, 1, "False", !a)}</span></li>`).join("")}</ol>`
         : `<ol class="bk-q">${e.q.map((q, k) => `<li><b>${esc(q.q)}</b><span class="bk-ops bl">${q.o.map((o, j) => opt(n, i, k, j, o, j === q.a)).join("")}</span></li>`).join("")}</ol>`);
     return "";
@@ -138,7 +124,7 @@
     <h2 class="bk-h">Our route <small>Elige una clase.</small></h2>${B.modules.map(d => `<section class="bk-mod" style="${vars(d)}"><h3>${esc(d.name)} <small>${esc(d.where)}</small></h3><div class="bk-cards">${B.classes.filter(c => c.mod === d.n).map(c => `<a class="bk-card${S.done[c.n] ? " done" : ""}" href="#/${c.n}"><img src="${A}${c.cover}" alt="" loading="lazy"><b>${c.n}</b><span>${esc(c.title)}<small>${S.done[c.n] ? "Done!" : esc(c.date)}</small></span></a>`).join("")}</div></section>`).join("")}
     <h2 class="bk-h">My stamps <small>Termina las tres clases de un continente y gana su timbre.</small></h2><div class="bk-stamps">${B.modules.map(d => `<div>${stamp(d, 150, modDone(d))}<b>${esc(d.name)}</b></div>`).join("")}</div>
     <h2 class="bk-h">My passport <small>Dibújate y completa.</small></h2><section class="bk-box bk-dw">${pad("pass", "Draw yourself")}<div class="bk-st">${["I'm from ___.", "I like ___.", "I'd like to visit ___", "because ___.", "My favorite place in our trip is ___."].map((s, i) => `<p>${starter(s, "pass" + i)}</p>`).join("")}</div></section>
-    <h2 class="bk-h">Phrases for class <small>Frases para la clase</small></h2><div class="bk-phr">${B.phrases.map(([a, s]) => `<p><span><b>${esc(a)}</b><small>${esc(s)}</small></span>${spk(a)}</p>`).join("")}</div>
+    <h2 class="bk-h">Phrases for class <small>Frases para la clase</small></h2><div class="bk-phr">${B.phrases.map(([a, s]) => `<p><span><b>${esc(a)}</b><small>${esc(s)}</small></span></p>`).join("")}</div>
     <p class="bk-del"><button type="button" class="btn sm ghost" data-del>Start again</button> <small>Borra todas las respuestas de este equipo.</small></p></div>`;
   }
   function page(n, tab) {
@@ -146,16 +132,17 @@
     const single = heads.length === 1;
     app.innerHTML = `<div class="bk-pg t-${tab}" style="${vars(d)}"><section class="bk-hd"><div class="bk-w"><b class="n">${n}</b><div><p>${esc(d.name)} · ${esc(c.date)}</p><h1>${esc(c.title)}</h1><p>${esc(c.where)}</p></div><img src="${A}${c.cover}" alt=""></div></section>
     <div class="bk-w"><nav class="bk-tabs" aria-label="Pages"><a href="#/${n}/class" class="${tab === "class" ? "on" : ""}" ${tab === "class" ? 'aria-current="page"' : ""}>In class</a><a href="#/${n}/home" class="${tab === "home" ? "on" : ""}" ${tab === "home" ? 'aria-current="page"' : ""}>At home</a></nav>
-    <div class="p-class"><p class="bk-goal"><b>My goal:</b> ${esc(c.can)} ${spk(c.can.replace(/^I can[^:]*: /, ""))}</p>
-      <section class="bk-box"><h2>${ic("1F4DA")} My words <small>${B.g === "explorers" ? "Escucha, repite y copia la palabra." : "Escucha, repite y escríbela en español."}</small></h2><div class="bk-words">${c.words.map((w, i) => `<div>${img(w.i)}<b>${esc(w.w)}</b>${spk(w.w)}${field(K + ".w" + i, B.g === "explorers" ? "Copy: " + w.w : w.w + " in Spanish")}</div>`).join("")}</div></section>
-      <section class="bk-box"><h2>${ic("1F4AC")} Language box <small>Usa estas frases hoy.</small></h2><div class="bk-rules">${c.rules.map(r => `<div><h3>${esc(r.t)}</h3>${r.x.map(x => `<p><span>${md(x)}</span>${spk(x)}</p>`).join("")}</div>`).join("")}</div></section>
+    <div class="p-class"><p class="bk-goal"><b>My goal:</b> ${esc(c.can)} </p>
+      <section class="bk-box"><h2>${ic("1F4DA")} My words <small>${B.g === "explorers" ? "Lee, di y copia la palabra." : "Lee, di y escríbela en español."}</small></h2><div class="bk-words">${c.words.map((w, i) => `<div>${img(w.i)}<b>${esc(w.w)}</b>${field(K + ".w" + i, B.g === "explorers" ? "Copy: " + w.w : w.w + " in Spanish")}</div>`).join("")}</div></section>
+      <section class="bk-box"><h2>${ic("1F4AC")} Language box <small>Usa estas frases hoy.</small></h2><div class="bk-rules">${c.rules.map(r => `<div><h3>${esc(r.t)}</h3>${r.x.map(x => `<p><span>${md(x)}</span></p>`).join("")}</div>`).join("")}</div></section>
       <section class="bk-box"><h2>${ic("1F9ED")} Mission notes: ${esc(N.t)} <small>Escribe durante la misión.</small></h2><div class="bk-notes${single ? " one" : ""}" style="--n:${heads.length}">${N.cols ? `<div class="r h"><b></b>${heads.map(h => `<b>${esc(h)}</b>`).join("")}</div>` : ""}${N.rows.map((r, i) => `<div class="r"><b>${esc(r)}</b>${heads.map((h, j) => `<label><span>${esc(single ? "" : h)}</span>${area(`${K}.n${i}.${j}`, r + " " + h, 1)}</label>`).join("")}</div>`).join("")}${(N.extra || []).map((r, i) => `<div class="r x"><b>${esc(r)}</b><label>${area(`${K}.x${i}`, r, 1)}</label></div>`).join("")}</div>
-      <p class="bk-new"><b>New words I heard today</b>${[0, 1, 2].map(i => field(`${K}.nw${i}`, "New word " + (i + 1))).join("")}</p></section>
+      </section>
+      <section class="bk-box"><h2>${ic("270F")} Use it! <small>${c.use.n > 1 ? "Escribe dos oraciones con palabras de la lista." : "Escribe una oración con una palabra de la lista."}</small></h2><p class="bk-help">${c.use.n > 1 ? "Write two sentences with words from the list." : "Write a sentence with a word from the list."} <span>${esc(c.use.s)}</span></p>${Array.from({ length: c.use.n }, (_, i) => area(`${K}.u${i}`, "Use it! Sentence " + (i + 1), 1)).join("")}</section>
       <p class="bk-next noprint"><a class="btn" href="#/${n}/home">Next: At home</a></p></div>
     <div class="p-home"><p class="bk-goal">Do this page after class. <small>Haz esta página después de la clase. Son unos 20 minutos.</small></p>
       ${c.ex.map((e, i) => `<section class="bk-box bk-ex" data-ex="${n}.${i}">${exHTML(n, i)}</section>`).join("")}
       <section class="bk-box"><h3><i>4</i><span>${esc(W.t)}<small>${esc(W.es)}</small></span></h3>${W.draw ? `<div class="bk-dw">${pad(K, W.draw)}<div class="bk-st">${W.s.map((s, i) => `<p>${starter(s, `${K}.s${i}`)}</p>`).join("")}</div></div>` : `<p class="bk-help">${W.s.map(s => `<span>${esc(s)}</span>`).join("")}</p>${area(K + ".t", W.t, 7)}`}</section>
-      <section class="bk-box bk-fam">${ic("1F3E0")}<p><b>${esc(c.home[0])}</b>${spk(c.home[0])}<small>${esc(c.home[1])}</small></p></section>
+      <section class="bk-box bk-fam">${ic("1F3E0")}<p><b>${esc(c.home[0])}</b><small>${esc(c.home[1])}</small></p></section>
       <section class="bk-box"><h2>How was it? <small>¿Cómo te fue?</small></h2>${["I know the words.", "I can say the sentences.", "I can do the mission."].map((t, i) => `<div class="bk-rate"><span>${t}</span><span class="bk-ops">${["Not yet", "Almost", "Yes!"].map((o, j) => `<button type="button" class="bk-op${S.f[`${K}.r${i}`] === j ? " on" : ""}" data-rate="${K}.r${i}:${j}" aria-pressed="${S.f[`${K}.r${i}`] === j}">${o}</button>`).join("")}</span></div>`).join("")}
       <div class="bk-done" id="done">${doneHTML(n)}</div></section></div>
     <nav class="bk-pn noprint">${n > 1 ? `<a class="btn sm ghost" href="#/${n - 1}">Class ${n - 1}</a>` : "<span></span>"}<button type="button" class="btn sm ghost" data-print>${ic("1F5A8")} Print or save this class</button>${n < 15 ? `<a class="btn sm ghost" href="#/${n + 1}">Class ${n + 1}</a>` : "<span></span>"}</nav></div></div>`;
@@ -167,7 +154,7 @@
   const grow = t => { t.style.height = "auto"; t.style.height = t.scrollHeight + 2 + "px"; };
   let shown = "";
   function route() {
-    const [a, b] = location.hash.replace(/^#\/?/, "").split("/"), n = +a; sel = null; if (hasTTS) speechSynthesis.cancel();
+    const [a, b] = location.hash.replace(/^#\/?/, "").split("/"), n = +a; sel = null;
     if (n >= 1 && n <= 15) page(n, b === "home" ? "home" : "class"); else if (a === "credits") credits(); else home();
     $$("[data-pad]").forEach(initPad); $$("textarea").forEach(grow);
     document.title = (n >= 1 && n <= 15 ? `${n} · ${cls(n).title} · ` : "") + "My Travel Booklet · " + B.name;
@@ -204,7 +191,6 @@
 
   document.addEventListener("click", ev => {
     const t = ev.target, q = s => t.closest(s); let b;
-    if ((b = q("[data-say]"))) return speak(b.dataset.say);
     if (q("[data-print]")) return window.print();
     if ((b = q("[data-rate]"))) { const [k, j] = b.dataset.rate.split(":"); S.f[k] = +j; save(); $$("[data-rate]", b.parentNode).forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); }); return; }
     if (q("[data-done]")) { const n = +location.hash.split("/")[1]; if (S.done[n]) delete S.done[n]; else S.done[n] = 1; save(); $("#done").innerHTML = doneHTML(n); return; }

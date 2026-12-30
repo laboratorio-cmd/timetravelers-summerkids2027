@@ -28,7 +28,7 @@ input.bk-f,textarea.bk-f,.bk-in{font:700 17px/1.35 var(--fb);color:#174C93;backg
 input.bk-f:focus,textarea.bk-f:focus,.bk-in:focus{outline:3px solid var(--orange);outline-offset:1px}textarea.bk-f{width:100%;resize:none;overflow:hidden;display:block}
 .bk-rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px}.bk-rules>div{background:var(--ms);border-radius:16px;padding:13px 16px}.bk-rules h3{font-size:19px;color:var(--md)}.bk-rules p{display:flex;align-items:center;justify-content:space-between;margin:0;min-height:42px}.bk-rules p b{color:var(--md);font-weight:900}
 .bk-notes .r{display:grid;grid-template-columns:150px repeat(var(--n),1fr);gap:10px;align-items:center;margin-bottom:9px}.bk-notes .r.x{grid-template-columns:150px 1fr}.bk-notes .r>b{font:600 17px/1.15 var(--fh)}.bk-notes .h>b{text-align:center;color:var(--md)}.bk-notes label span{display:none}
-.bk-new{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:16px 0 0}.bk-new b{font:600 17px var(--fh)}.bk-new input{flex:1 1 150px}
+.bk-box textarea+textarea{margin-top:10px}.bk-help{align-items:center}
 .bk-next{text-align:center;margin:22px 0}
 /* exercises */
 .bk-bank{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:14px}
